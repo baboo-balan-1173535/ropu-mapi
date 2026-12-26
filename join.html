@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <title>Join a convoy — Rōpū Mapi</title>
+  <meta name="description" content="You are invited to drive together. Open the link on your Android phone to join the convoy.">
+  <meta property="og:title" content="Join a convoy in Rōpū Mapi">
+  <meta property="og:description" content="Drive together: everyone sees the others on the map and follows the same route.">
+  <meta property="og:image" content="https://aadized.com/assets/og-image.png">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/aadized-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/aadized-apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="back-link" href="/" aria-label="Back to the home page"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m7.83 13 5.6 5.6L12 20l-8-8 8-8 1.43 1.4-5.6 5.6H20v2H7.83Z"/></svg><span>Home</span></a>
+      <a class="brand-link" href="/">
+        <img class="brand-logo" src="/assets/logo-80.png" width="36" height="36" alt="Rōpū Mapi icon">
+        <span class="brand-text">
+          <span class="brand-name">Rōpū Mapi</span>
+          <span class="brand-by">by Aadized</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav class="nav-links" id="primary-nav" data-nav-links aria-label="Primary navigation">
+        <a href="/convoy-mode.html">How it works</a>
+        <a href="/demo.html">Try the demo</a>
+        <a href="/group-road-trips.html">Group trips</a>
+        <a href="/how-to-drive-in-convoy.html">Driving tips</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/zh-tw/" lang="zh-Hant" hreflang="zh-Hant">中文</a>
+        <a class="btn btn-primary btn-sm" href="https://play.google.com/store/apps/details?id=app.ropumapi.convoy" target="_blank" rel="noopener noreferrer">Get on Google Play</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="doc-main" id="main-content">
+    <div class="container">
+      <article class="doc-wrap join-page">
+        <header class="doc-header">
+          <span class="section-kicker" data-zh="車隊邀請">Convoy invitation</span>
+          <h1 data-zh="有人邀請你加入車隊">You are invited to a convoy</h1>
+          <p class="doc-meta" data-zh="一起開車：每個人都能在地圖上看到其他人，並走同一條路線。">Drive together: everyone sees the others on the map and follows the same route.</p>
+        </header>
+        <div id="join-code-box" hidden>
+          <p data-zh="車隊代碼">Convoy code</p>
+          <p class="join-code" id="join-code"></p>
+        </div>
+        <p id="join-no-code" hidden data-zh="這個連結沒有代碼。請向領隊索取新的連結。">This link has no code. Ask the leader for a new one.</p>
+        <p><a class="join-big" id="join-open" hidden data-zh="加入車隊">Join the convoy</a></p>
+        <p class="join-or" data-zh="還沒有 App？">Don't have the app yet?</p>
+        <p><a class="btn btn-secondary" href="https://play.google.com/store/apps/details?id=app.ropumapi.convoy" rel="noopener noreferrer" data-zh="從 Google Play 下載即可開始">Download from Google Play to start</a></p>
+        <p class="doc-meta" id="join-note" data-zh="安裝後，回到這裡點「加入車隊」。Rōpū Mapi 目前只有 Android 版。">After installing, come back here and tap Join the convoy. Rōpū Mapi is for Android phones only at the moment.</p>
+      </article>
+    </div>
+  </main>
+  <script>
+    // The code is the part after "#": it stays in this browser and is not sent to the website.
+    (function () {
+      var code = location.hash.slice(1).toUpperCase();
+      var ok = /^[A-Z0-9]{6}$/.test(code);
+      document.getElementById('join-code-box').hidden = !ok;
+      document.getElementById('join-no-code').hidden = ok;
+      if (ok) {
+        document.getElementById('join-code').textContent = code;
+        var open = document.getElementById('join-open');
+        // Opens the app; without the app Android goes to Google Play instead of doing nothing.
+        open.href = 'intent://join/' + code + '#Intent;scheme=tripmap;package=app.ropumapi.convoy;S.browser_fallback_url='
+          + encodeURIComponent('https://play.google.com/store/apps/details?id=app.ropumapi.convoy') + ';end';
+        open.hidden = !/Android/i.test(navigator.userAgent);
+        if (open.hidden) {
+          var note = document.getElementById('join-note');
+          note.textContent = 'Open this link on your Android phone to join.';
+          note.dataset.zh = '請在你的 Android 手機上開啟這個連結來加入。';
+        }
+      }
+      if (/^zh/i.test(navigator.language || '')) {
+        document.documentElement.lang = 'zh-Hant';
+        document.querySelectorAll('[data-zh]').forEach(function (e) { e.textContent = e.dataset.zh; });
+      }
+    })();
+  </script>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <strong>Rōpū Mapi</strong> &mdash; offered by <strong>Aadized</strong>
+          <div>Support &amp; privacy enquiries: <a href="mailto:support@aadized.com">support@aadized.com</a></div>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="/">Home</a>
+          <a href="/convoy-mode.html">How it works</a>
+          <a href="/demo.html">Interactive demo</a>
+          <a href="/group-road-trips.html">Group trips</a>
+          <a href="/how-to-drive-in-convoy.html">Driving tips</a>
+          <a href="https://play.google.com/store/apps/details?id=app.ropumapi.convoy" target="_blank" rel="noopener noreferrer">Google Play</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/terms.html">Terms &amp; Credits</a>
+          <a href="/zh-tw/" lang="zh-Hant" hreflang="zh-Hant">中文</a>
+        </nav>
+      </div>
+      <p class="footer-note">Map data &copy; OpenStreetMap contributors (ODbL). Road event data from NZ Transport Agency Waka Kotahi. Weather by Open-Meteo.com. Rōpū Mapi is free software provided without warranty; always obey road rules and posted signs.</p>
+    </div>
+  </footer>
+  <script src="/app.js" defer></script>
+</body>
+</html>

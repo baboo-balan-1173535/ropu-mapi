@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.ropumapi.convoy",
+      "sha256_cert_fingerprints": [
+        "B8:47:B2:7E:DE:1C:DE:F1:18:4E:77:A9:88:68:94:E7:8A:AB:7E:4B:40:52:5A:96:8B:B6:1E:C4:51:43:DF:E6",
+        "45:52:59:90:19:1B:41:EB:F9:CA:FA:44:97:DC:0B:E4:08:51:5A:9A:C7:06:67:44:13:48:F4:CE:4C:5D:E6:AC"
+      ]
+    }
+  }
+]

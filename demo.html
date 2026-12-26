@@ -1,0 +1,1720 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>try{var t=localStorage.getItem("theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+  <title>Interactive Demo: Convoy Navigation from Christchurch to Akaroa — Rōpū Mapi</title>
+  <meta name="description" content="Try Rōpū Mapi in your browser: follow a four-car convoy from Christchurch to Akaroa, pick the route, suggest stops, vote, and make things happen on the road.">
+  <meta name="theme-color" content="#131314" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+  <link rel="canonical" href="https://aadized.com/demo.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_NZ">
+  <meta property="og:site_name" content="Rōpū Mapi by Aadized">
+  <meta property="og:title" content="Four cars, one map: try the Rōpū Mapi demo">
+  <meta property="og:description" content="Try Rōpū Mapi in your browser: follow a four-car convoy from Christchurch to Akaroa, pick the route, suggest stops, vote, and make things happen on the road.">
+  <meta property="og:url" content="https://aadized.com/demo.html">
+  <meta property="og:image" content="https://aadized.com/assets/og-demo.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Rōpū Mapi driving screen showing four cars on one route, with the words: Four cars. One map.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://aadized.com/assets/og-demo.png">
+  <meta name="twitter:title" content="Four cars, one map: try the Rōpū Mapi demo">
+  <meta name="twitter:description" content="Try Rōpū Mapi in your browser: follow a four-car convoy from Christchurch to Akaroa, pick the route, suggest stops, vote, and make things happen on the road.">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" href="/assets/aadized-favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/aadized-apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,400..800&family=Roboto+Flex:opsz,wght@8..144,400..700&family=Overpass:wght@600;800;900&family=Overpass+Mono:wght@500;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400..600,0..1,0&icon_names=add_location_alt,alt_route,cancel,check,check_circle,close,construction,content_copy,directions_bike,directions_car,directions_walk,explore,flag,format_list_bulleted,groups,hiking,hourglass_top,how_to_vote,info,local_cafe,local_gas_station,location_on,map,menu,mic,more_horiz,my_location,navigation,partly_cloudy_day,pause_circle,restaurant,schedule,search,settings,share,straight,thumb_up,turn_left,turn_right,turn_slight_left,turn_slight_right,undo,visibility_off,volume_off,volume_up,warning,wc,where_to_vote,wrong_location&display=block">
+  <link rel="stylesheet" href="/styles.css">
+  <style>
+/* Demo page: the site's Material 3 tokens from styles.css; the phone inside keeps the app's own dark UI. */
+[hidden]{display:none!important}
+.demo-hero{padding-block:36px 56px}
+.demo-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);grid-template-areas:"copy stage" "tour stage";column-gap:56px;row-gap:28px;align-items:start}
+.demo-copy{grid-area:copy}.stage{grid-area:stage}.tour{grid-area:tour}
+@media (min-width:961px){.stage{position:sticky;top:84px}}
+@media (max-width:960px){.demo-grid{grid-template-columns:minmax(0,1fr);grid-template-areas:"copy" "stage" "tour"}}
+.demo-copy h1{margin:12px 0 14px}
+.demo-note{color:var(--md-on-surface-variant);font-size:.95rem;margin:10px 0 0}
+.panel{position:relative;border-radius:var(--r-xl);background:var(--md-surface-2);border:1px solid var(--md-outline-variant);padding:22px 16px 16px;overflow:hidden}
+.panel .contours{display:none}
+.phone-box{position:relative;margin:0 auto}
+.phone{position:absolute;left:0;top:0;width:380px;height:780px;transform-origin:0 0;border-radius:52px;background:#1b1d22;padding:10px;box-shadow:0 0 0 2px #3a3d44,var(--md-elev-2)}
+.panel-foot{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+.tog{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:var(--r-full);border:1px solid var(--md-outline);background:transparent;color:var(--md-on-surface);font:500 .875rem var(--font);cursor:pointer}
+.tog svg{width:14px;height:14px}
+.tog[aria-pressed="true"]{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:transparent}
+.panel-note{margin:10px 4px 0;text-align:center;font-size:.8rem;color:var(--md-on-surface-variant)}
+.whatif{margin:14px 0 0;padding:14px 14px 10px;border-radius:var(--r-lg);background:var(--md-surface);border:1px solid var(--md-outline-variant)}
+.wi-h{margin:0 0 10px;font-weight:600;font-size:1rem;color:var(--md-on-surface)}
+.wi-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.wib{height:36px;padding:0 14px;border-radius:var(--r-full);border:0;background:var(--md-secondary-container);color:var(--md-on-secondary-container);font:500 .85rem var(--font);cursor:pointer}
+.wib:hover{filter:brightness(.97)}
+.wib.sm{min-width:48px;padding:0 10px}
+.wib.ghost{background:transparent;border:1px solid var(--md-outline);color:var(--md-on-surface)}
+.wib.ghost[aria-pressed="true"]{background:var(--md-secondary-container);color:var(--md-on-secondary-container);border-color:transparent}
+.wib:disabled{opacity:.38;cursor:default;filter:none}
+.wi-l{font-weight:500;font-size:.85rem;color:var(--md-on-surface-variant)}
+.wi-v{min-width:6.4em;text-align:center;font-size:.85rem;font-weight:600;color:var(--md-on-surface);font-variant-numeric:tabular-nums}
+.wi-note{margin:2px 0 0;font-size:.78rem;color:var(--md-on-surface-variant)}
+.tour h2{font-size:1.25rem;margin:0 0 4px}
+.tour > p{margin:0 0 14px;color:var(--md-on-surface-variant);font-size:.95rem}
+.tour ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.step{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;width:100%;text-align:left;background:var(--md-surface-1);border:1px solid var(--md-outline-variant);padding:12px;border-radius:var(--r-md);cursor:pointer;color:var(--md-on-surface);font:inherit}
+.step:hover{background:var(--md-surface-2)}
+.step .n{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:.9rem;background:var(--md-surface-3);color:var(--md-on-surface-variant)}
+.step b{display:block;font-weight:600;font-size:1rem;line-height:1.35}
+.step span.d{display:block;color:var(--md-on-surface-variant);font-size:.92rem;line-height:1.45;margin-top:2px}
+.step[aria-current="step"]{background:var(--md-primary-container);border-color:transparent}
+.step[aria-current="step"] .n{background:var(--md-primary);color:var(--md-on-primary)}
+.step[aria-current="step"] b,.step[aria-current="step"] span.d{color:var(--md-on-primary-container)}
+.build-list{margin:0;display:grid;grid-template-columns:minmax(0,200px) minmax(0,1fr);border-top:1px solid var(--md-outline-variant)}
+.build-list dt,.build-list dd{margin:0;padding:14px 0;border-bottom:1px solid var(--md-outline-variant)}
+.build-list dt{font-weight:600;padding-right:16px}
+.build-list dd{color:var(--md-on-surface-variant)}
+@media (max-width:600px){.build-list{grid-template-columns:minmax(0,1fr)}.build-list dt{border-bottom:0;padding-bottom:0}}
+/* ================= PHONE: the app's Material 3 UI (Dec 2026) on a light day map ================= */
+.screen{
+  --blue:#1A73E8; --blue-t:#8AB4F8; --banner:#0B57D0; --banner2:#0842A0; --tonal:#3A5795; --tonal-t:#E8EEFF;
+  --green:#34A853; --green-d:#0D652D; --amber:#F9AB00; --amber-t:#3C2A00; --red:#A50E0E; --red-t:#FAD2CF;
+  --on:#E1E2EB; --on2:#C2C6D5; --float:rgba(43,48,59,.88); --card:rgba(54,60,73,.88); --line:#454C5B;
+  --sheet:linear-gradient(180deg,rgba(62,65,73,.80) 0%,rgba(51,53,109,.96) 72%);
+  position:relative;width:360px;height:760px;border-radius:42px;overflow:hidden;background:#a6c8ee;
+  font-family:"Roboto Flex",Roboto,system-ui,"Segoe UI",sans-serif;color:var(--on);-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none;isolation:isolate}
+:where(.screen) button{cursor:pointer;border:0;font-family:inherit;color:inherit;background:none;padding:0}
+.ms{font-family:"Material Symbols Rounded";font-weight:normal;font-style:normal;font-size:22px;line-height:1;letter-spacing:normal;text-transform:none;white-space:nowrap;direction:ltr;display:inline-block;-webkit-font-smoothing:antialiased;font-variation-settings:'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24;flex:none}
+.ms.f{font-variation-settings:'FILL' 1,'wght' 500,'GRAD' 0,'opsz' 24}
+.notch{position:absolute;top:9px;left:50%;width:92px;height:24px;margin-left:-46px;background:#000;border-radius:14px;z-index:60}
+.statusbar{position:absolute;top:0;left:0;right:0;height:38px;display:flex;justify-content:space-between;align-items:center;padding:0 30px 0 32px;font-size:12.5px;font-weight:600;color:#1b1f2a;z-index:55;pointer-events:none;font-variant-numeric:tabular-nums}
+.statusbar .sys{display:flex;gap:5px;align-items:center}
+.map{position:absolute;left:-270px;top:-400px;width:900px;height:1400px;transform-origin:450px 920px;transition:transform .9s cubic-bezier(.3,.7,.2,1)}
+.map.tilt{transform:perspective(760px) rotateX(46deg)}
+.map svg{display:block}
+.mlabel{font-family:"Roboto Flex",Roboto,sans-serif;font-weight:600;paint-order:stroke;stroke:#fff;stroke-width:3.2px;stroke-linejoin:round;fill:#3b3631}
+.mlabel.big{font-weight:700;font-size:15px;fill:#1f1b18}
+.mlabel.water{fill:#2f6aa8;font-style:italic;font-weight:500;stroke:#a6c8ee}
+.mlabel.region{fill:#7b6f5a;letter-spacing:.18em;font-size:10px;font-weight:600}
+.ui{position:absolute;inset:0;pointer-events:none;z-index:20}
+.ui > *{pointer-events:auto}
+.float{background:var(--float);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.10);box-shadow:0 2px 8px rgba(0,0,0,.28)}
+.sheetc{position:absolute;left:0;right:0;bottom:0;border-radius:28px 28px 0 0;background:var(--sheet);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:1px solid rgba(255,255,255,.12);box-shadow:0 -2px 14px rgba(0,0,0,.35);padding:8px 14px 14px;display:flex;flex-direction:column;gap:10px;transition:transform .45s cubic-bezier(.3,.7,.2,1)}
+.sheetc.lowered{transform:translateY(calc(100% - 46px))}
+.handle{align-self:center;width:32px;height:4px;border-radius:2px;background:#8C909F;opacity:.6;flex:none}
+.shead{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.shead h3{margin:0;font-size:20px;line-height:26px;font-weight:500;color:#fff}
+.shead .sub{font-size:12.5px;color:#fff;opacity:.9;white-space:nowrap}
+.xbtn{width:36px;height:36px;border-radius:18px;background:rgba(255,255,255,.10);display:grid;place-items:center;flex:none}
+.btn{height:50px;border-radius:25px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:500}
+.btn.primary{background:var(--blue);color:#fff}
+.btn.tonal{background:var(--tonal);color:var(--tonal-t);height:44px;border-radius:22px;font-size:14px}
+.btn.outlined{border:1px solid #8C909F!important;background:rgba(255,255,255,.14)!important;color:#fff;height:44px;border-radius:22px;font-size:14px}
+.btn.danger{background:var(--red);color:var(--red-t);height:46px}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{height:30px;padding:0 10px 0 7px;display:inline-flex;align-items:center;gap:5px;border:1px solid #5A6070!important;border-radius:8px;font-size:12.5px;font-weight:500;color:var(--on);white-space:nowrap;background:transparent}
+.chip .ms{font-size:17px;color:var(--blue-t)}
+.chip.on{background:var(--tonal)!important;border-color:transparent!important;color:var(--tonal-t)}
+.chip.on .ms{color:var(--tonal-t)}
+.chip.warn{background:var(--amber)!important;border-color:transparent!important;color:var(--amber-t)}
+.chip.warn .ms{color:var(--amber-t)}
+.row{display:flex;gap:7px;flex-wrap:nowrap;overflow:hidden}
+
+/* plan */
+.searchbar{position:absolute;top:44px;left:12px;right:12px;height:50px;border-radius:25px;display:flex;align-items:center;gap:2px;padding:0 3px}
+.searchbar .ibtn{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--on)}
+.searchbar .q{flex:1;min-width:0;font-size:16px;display:flex;align-items:center;gap:2px}
+.searchbar .caret{width:2px;height:18px;background:var(--blue-t);animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.modes{position:absolute;top:102px;left:12px;right:12px;height:38px;border:1px solid #8C909F;border-radius:19px;overflow:hidden;display:flex}
+.mode{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13.5px;font-weight:500;color:var(--on)}
+.mode+.mode{border-left:1px solid #8C909F!important}
+.mode .ms{font-size:18px}
+.mode.on{background:var(--tonal);color:var(--tonal-t)}
+.wx{position:absolute;top:150px;right:12px;border-radius:16px;padding:7px 11px 7px 8px;display:flex;align-items:center;gap:7px}
+.wx .ms{font-size:26px;color:#FDD663}
+.wx b{display:block;font-size:16px;font-weight:600;line-height:1.05}
+.wx span{display:block;font-size:11px;color:var(--on2)}
+.routes{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.rc{text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 10px 9px;border-radius:16px;background:var(--card)!important;border:2px solid transparent!important;min-width:0}
+.rc.on{background:var(--tonal)!important;border-color:var(--blue-t)!important}
+.rc .top{display:flex;justify-content:space-between;align-items:center;width:100%}
+.badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:8px;background:#454C5B;color:#D6DAE6}
+.rc.on .badge{background:var(--blue);color:#fff}
+.rc .delta{font-size:11px;font-weight:500;color:var(--amber)}
+.rc .tm{font-size:21px;line-height:28px;font-weight:600;color:var(--on);font-variant-numeric:tabular-nums}
+.rc .via{font-size:12px;color:var(--on2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rc .delay{font-size:11px;color:#FDD663;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.rc .meta{font-size:11px;color:var(--on2);font-variant-numeric:tabular-nums}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.snack{position:absolute;left:12px;right:12px;top:200px;display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:12px;background:#2E3036;color:#F1F0F7;box-shadow:0 4px 14px rgba(0,0,0,.35);opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:30}
+.snack.show{opacity:1;transform:none}
+.snack .ms{font-size:20px;color:var(--blue-t)}
+.snack b{display:block;font-size:13px;font-weight:500}
+.snack span{display:block;font-size:11.5px;color:#C7C6D0;margin-top:1px}
+
+/* convoy */
+.qrbox{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:center;padding:10px;border-radius:18px;background:var(--card)}
+.qr{width:92px;height:92px;background:#fff;border-radius:10px;padding:5px;display:block}
+.qrbox .lbl{font-size:12px;color:var(--on2)}
+.qrbox .code{font-weight:600;font-size:26px;letter-spacing:.18em;color:#fff;line-height:1.25;font-variant-numeric:tabular-nums}
+.qrbox .row2{display:flex;gap:6px;margin-top:6px}
+.sbtn{height:32px;padding:0 11px 0 8px;border-radius:16px;background:var(--tonal)!important;color:var(--tonal-t)!important;font-size:12.5px;font-weight:500;display:inline-flex;align-items:center;gap:5px}
+.sbtn .ms{font-size:17px}
+.roster-h{display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:#fff}
+.roster{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.roster li{height:40px;display:flex;align-items:center;gap:11px;font-size:14px;transition:opacity .35s}
+.roster li+li{border-top:1px solid var(--line)}
+.roster .dot{width:16px;height:16px;border-radius:50%;flex:none;border:2px solid rgba(255,255,255,.85)}
+.roster .st{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:13px}
+.roster .st .ms{font-size:18px}
+.tagpill{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:7px;background:var(--blue);color:#fff;letter-spacing:.02em}
+.st.yes{color:#81C995}.st.no{color:#F28B82}.st.wait{color:var(--on2)}
+
+/* drive */
+.banner{position:absolute;top:42px;left:10px;right:10px;display:flex;flex-direction:column}
+.banner .main{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:24px 24px 0 0;background:var(--banner)}
+.banner .main .ms{font-size:46px;color:#fff;font-variation-settings:'FILL' 1,'wght' 600,'GRAD' 0,'opsz' 48}
+.banner .txt{min-width:0}
+.banner .dist{font-size:34px;line-height:38px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.banner .ins{font-size:16px;line-height:22px;font-weight:500;color:#E1E2EB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.banner .then{display:flex;align-items:center;gap:7px;padding:6px 14px;border-radius:0 0 18px 18px;background:var(--banner2);color:var(--tonal-t);font-size:13px;line-height:20px;min-height:32px}
+.banner .then .ms{font-size:18px}
+.banner .then .road{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lanes{margin-left:auto;display:flex;gap:2px}
+.lanes .ms{font-size:20px;opacity:.38;color:#fff}
+.lanes .ms.go{opacity:1}
+.cchip{position:absolute;left:50%;top:164px;transform:translateX(-50%);white-space:nowrap;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px 0 7px;border-radius:19px;font-size:13px;font-weight:500;color:var(--on)}
+.cchip .av{display:flex}
+.cchip .av i{width:20px;height:20px;border-radius:50%;border:2px solid #1D2026;display:block}
+.cchip .av i+i{margin-left:-7px}
+.cchip .ms{font-size:19px;color:var(--blue-t)}
+.cchip.bad{background:rgba(140,29,24,.94)!important;color:#F9DEDC}
+.cchip.bad .ms{color:#F9DEDC}
+.alert{position:absolute;left:50%;top:210px;transform:translate(-50%,-6px);width:max-content;max-width:330px;display:flex;align-items:center;gap:10px;padding:9px 14px 9px 10px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.35);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none}
+.alert.show{opacity:1;transform:translate(-50%,0)}
+.alert .ms{font-size:24px}
+.alert b{display:block;font-size:13.5px;line-height:19px;font-weight:600}
+.alert span{display:block;font-size:11.5px;line-height:15px}
+.alert.warn{background:var(--amber);color:var(--amber-t)}
+.alert.bad{background:#8C1D18;color:#F9DEDC}
+.alert.good{background:var(--green-d);color:#C4EED0}
+.alert.info{background:#2E3036;color:#F1F0F7}
+.alert.info .ms{color:var(--blue-t)}
+.mbtns{position:absolute;right:10px;bottom:112px;display:flex;flex-direction:column;gap:10px}
+.mbtn{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;align-content:center;color:var(--on)}
+.mbtn .ms{font-size:24px}
+.mbtn small{display:block;font-size:10px;font-weight:600;margin-top:1px}
+.mbtn.blue .ms{color:var(--blue-t)}
+.mbtn.on{background:var(--tonal)!important}
+.speedo{position:absolute;left:10px;bottom:112px;width:112px;height:98px;pointer-events:none}
+.dial{position:absolute;left:0;bottom:0;width:70px;height:70px;border-radius:50%;background:var(--float);border:2px solid #424753;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial b{font-size:27px;line-height:29px;font-weight:700;font-variant-numeric:tabular-nums}
+.dial span{font-size:10.5px;color:var(--on2)}
+.dial.over{background:#B3261E;border-color:#F2B8B5}
+.limit{position:absolute;left:52px;top:0;width:50px;height:50px;border-radius:50%;background:#fff;border:5px solid #DC2626;box-sizing:border-box;display:grid;place-items:center;color:#111;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.dcard{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:14px 14px 20px;border-radius:24px 24px 0 0;background:#1C2030;border-top:1px solid rgba(255,255,255,.08)}
+.dcard .eta{flex:1;min-width:0}
+.dcard .eta b{display:block;font-size:24px;line-height:30px;font-weight:600;color:var(--blue-t);font-variant-numeric:tabular-nums}
+.dcard .eta span{display:block;font-size:13.5px;color:#fff;font-variant-numeric:tabular-nums}
+.more{width:50px;height:50px;border-radius:25px;background:#363C49!important;display:grid;place-items:center}
+.exit{height:50px;padding:0 18px 0 14px;border-radius:25px;background:var(--red)!important;color:var(--red-t)!important;display:flex;align-items:center;gap:5px;font-size:15px;font-weight:500}
+.dmenu{position:absolute;right:12px;bottom:92px;width:212px;padding:6px 0;border-radius:16px;background:#2B2F3B;box-shadow:0 6px 20px rgba(0,0,0,.45);opacity:0;transform:translateY(8px) scale(.97);transform-origin:bottom right;transition:opacity .2s,transform .2s;pointer-events:none}
+.dmenu.show{opacity:1;transform:none;pointer-events:auto}
+.dmenu button{width:100%;height:44px;display:flex;align-items:center;gap:14px;padding:0 16px;font-size:14px;text-align:left}
+.dmenu button:hover,.dmenu button.hl{background:rgba(255,255,255,.08)}
+.dmenu .ms{font-size:21px;color:var(--on2)}
+.dmenu em{margin-left:auto;font-style:normal;font-size:12px;color:var(--blue-t)}
+
+/* suggest + votes (sheets over the drive screen) */
+.over{position:absolute;inset:0;z-index:40;background:rgba(10,12,20,.30);opacity:0;transition:opacity .25s}
+.over.show{opacity:1}
+.over .sheetc{transform:translateY(18px);transition:transform .3s cubic-bezier(.3,.7,.2,1)}
+.over.show .sheetc{transform:none}
+.field{height:44px;border-radius:22px;background:rgba(255,255,255,.10);display:flex;align-items:center;gap:8px;padding:0 6px 0 14px;font-size:14px;color:var(--on2)}
+.field .ms{font-size:21px}
+.field .mic{margin-left:auto;width:34px;height:34px;border-radius:17px;background:var(--tonal);color:var(--tonal-t);display:grid;place-items:center}
+.hint2{font-size:11.5px;color:var(--on2);margin:-3px 2px 0}
+.places{display:flex;flex-direction:column;border-radius:16px;background:var(--card);overflow:hidden}
+.place{display:flex;align-items:center;gap:11px;padding:9px 12px;text-align:left;width:100%}
+.place+.place{border-top:1px solid var(--line)!important}
+.place .pi{width:34px;height:34px;border-radius:17px;background:#454C5B;display:grid;place-items:center;flex:none}
+.place .pi .ms{font-size:19px;color:#FDD663}
+.place .pt{min-width:0;flex:1}
+.place b{display:block;font-size:14px;font-weight:500;color:#fff}
+.place span{display:block;font-size:11.5px;color:var(--on2)}
+.place .rad{width:20px;height:20px;border-radius:50%;border:2px solid #8C909F;flex:none}
+.place.sel{background:rgba(58,87,149,.55)!important}
+.place.sel .rad{border:6px solid var(--blue-t)}
+.vtag{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:500;color:#FDD663}
+.vtag span{display:flex;align-items:center;gap:5px}
+.vtag .ms{font-size:18px}
+.vtag em{font-style:normal;color:var(--on2);font-variant-numeric:tabular-nums}
+.vtitle{font-size:21px;line-height:26px;font-weight:600;color:#fff;margin:0}
+.vsub{font-size:12.5px;color:var(--on2);margin-top:-6px}
+.vby{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#fff}
+.vby i{width:14px;height:14px;border-radius:50%;display:block}
+.tally{display:flex;gap:5px}
+.tally i{flex:1;height:7px;border-radius:4px;background:#454C5B;transition:background .3s}
+.tally i.y{background:#81C995}.tally i.n{background:#F28B82}
+.tallyt{font-size:12px;color:var(--on2);margin-top:-5px;font-variant-numeric:tabular-nums}
+.vbtns{display:grid;grid-template-columns:1.35fr 1fr;gap:8px}
+
+/* arriving + summary */
+.abanner{position:absolute;top:42px;left:10px;right:10px;display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:24px;background:var(--green-d);color:#fff}
+.abanner .ms{font-size:40px}
+.abanner b{display:block;font-size:26px;line-height:30px}
+.abanner span{display:block;font-size:14px;color:#C4EED0}
+.aico{width:44px;height:44px;border-radius:22px;background:rgba(52,168,83,.22);display:grid;place-items:center;color:#81C995}
+.aico .ms{font-size:26px}
+.atitle{font-size:21px;line-height:27px;font-weight:600;color:#fff;margin:0}
+.asub{font-size:13px;color:var(--on2);margin-top:-5px}
+.keep{position:relative;overflow:hidden;background:#DA782C!important;color:#1F1200!important;height:48px;border-radius:24px}
+.keep::after{content:"";position:absolute;left:0;bottom:0;height:5px;width:var(--left,100%);background:#FFF176;transition:width .1s linear}
+.endnow{background:var(--green-d)!important;color:#fff!important;height:48px;border-radius:24px}
+.okline{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:#81C995;letter-spacing:.02em}
+.okline .ms{font-size:18px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.stats div{background:var(--card);border-radius:14px;padding:9px 10px}
+.stats b{display:block;font-size:17px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.stats span{font-size:11px;color:var(--on2)}
+.arrc{display:flex;align-items:center;gap:8px;font-size:13px;color:#fff}
+.arrc .av{display:flex}
+.arrc .av i{width:18px;height:18px;border-radius:50%;border:2px solid #2B2F3B;display:block}
+.arrc .av i+i{margin-left:-6px}
+.arrc .ms{font-size:18px;color:#81C995}
+
+/* hint pulse */
+.hint{position:relative}
+.hint::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2.5px solid #FDD663;animation:pulse 1.4s ease-out infinite;pointer-events:none}
+@keyframes pulse{0%{opacity:1;transform:scale(.97)}100%{opacity:0;transform:scale(1.12)}}
+
+/* interactive extras */
+#uiConvoy.mid{z-index:45}
+#uiConvoy.mid .sheetc{box-shadow:0 -6px 24px rgba(0,0,0,.5)}
+.screen.night{background:#1e3a5f}
+.map.night .mlabel{fill:#dfe3ee;stroke:#1b1f29}
+.map.night .mlabel.big{fill:#f1f2f8}
+.map.night .mlabel.water{fill:#8fb4e0;stroke:#1e3a5f}
+.map.night .mlabel.region{fill:#9aa3b5}
+.statusbar.lite{color:#F1F0F7}
+.dirs{list-style:none;margin:0;padding:0;max-height:330px;overflow:auto;border-radius:16px;background:var(--card)}
+.dirs li{display:flex;align-items:center;gap:12px;padding:10px 12px}
+.dirs li+li{border-top:1px solid var(--line)}
+.dirs .ms{font-size:24px;color:var(--blue-t)}
+.dirs b{display:block;font-size:13.5px;font-weight:500;color:#fff}
+.dirs span{display:block;font-size:12px;color:var(--on2);font-variant-numeric:tabular-nums}
+.map{cursor:grab}
+.map:active{cursor:grabbing}
+
+
+/* video and link-preview frames: the LinkedIn look (brand yellow) */
+.vmode{--brand:#ffd21f;--on-brand:#3a0906;--f-display:"Overpass","Arial Narrow",system-ui,sans-serif;--f-mono:"Overpass Mono",ui-monospace,monospace}
+.vhead,.vcap,.ogcopy,.endcard{display:none}
+.vmode body{background:#ffd21f}
+.vmode .skip-link,.vmode .site-header,.vmode .site-footer,.vmode .demo-copy,.vmode .tour,.vmode .build,.vmode .panel-foot,.vmode .panel-note,.vmode .whatif{display:none!important}
+.vmode .demo-hero{padding:0}.vmode .container{max-width:none;padding:0}
+.vmode .demo-grid{display:block}
+.vmode .panel{border-radius:0;border:0;margin:0;background:#ffd21f}
+.vmode .panel .contours{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.vmode .phone{background:#1b1210;box-shadow:0 0 0 2px #3b2a26,0 30px 50px -18px rgba(60,10,0,.6)}
+.vmode-video .panel{width:1080px;height:1350px;padding:0}
+.vmode-video .vhead{display:flex;position:absolute;top:44px;left:60px;align-items:center;gap:14px;font-family:var(--f-display);font-weight:900;font-size:30px;color:#3a0906;z-index:2}
+.vhead img{width:58px;height:58px;border-radius:15px}
+.vmode-video .vcap{display:block;position:absolute;top:120px;left:60px;right:60px;margin:0;font-family:var(--f-display);font-weight:900;font-size:62px;line-height:1.02;letter-spacing:-.025em;color:#3a0906;text-wrap:balance;z-index:2;min-height:128px}
+.vcap.in{animation:capin .5s cubic-bezier(.2,.8,.2,1)}
+@keyframes capin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.vmode-video .phone-box{position:absolute;left:50%;top:268px;margin:0;transform:translateX(-50%)}
+.vmode-video .endcard{display:grid;position:absolute;inset:0;z-index:5;background:#ffd21f;place-content:center;justify-items:center;text-align:center;color:#3a0906;opacity:0;transition:opacity .6s;pointer-events:none}
+.endcard.show{opacity:1}
+.endcard img{width:220px;height:220px;border-radius:52px;box-shadow:0 30px 60px -20px rgba(80,20,10,.5)}
+.endcard p{margin:0}
+.ec-h{font-family:var(--f-display);font-weight:900;font-size:96px;letter-spacing:-.03em;margin-top:34px!important;line-height:1}
+.ec-s{font-size:38px;font-weight:600;margin-top:14px!important;font-family:var(--f-display)}
+.ec-p{font-family:var(--f-mono);font-size:26px;margin-top:54px!important;letter-spacing:.02em}
+.ec-u{margin-top:22px!important;font-family:var(--f-display);font-weight:900;font-size:44px;background:#3a0906;color:#ffd21f;padding:14px 30px;border-radius:999px}
+.vmode-og .panel{width:1200px;height:630px;padding:0}
+.vmode-og .ogcopy{display:block;position:absolute;left:70px;top:70px;width:600px;color:#3a0906;z-index:2;font-family:var(--f-display)}
+.vmode-og .ogcopy .vhead{display:flex;align-items:center;gap:14px;font-weight:900;font-size:30px}
+.og-h{font-weight:900;font-size:92px;line-height:.95;letter-spacing:-.035em;margin:34px 0 22px}
+.og-s{font-size:28px;font-weight:600;line-height:1.3;margin:0 0 26px;max-width:16em}
+.og-u{display:inline-block;margin:0;font-weight:900;font-size:30px;background:#3a0906;color:#ffd21f;padding:10px 24px;border-radius:999px}
+.vmode-og .phone-box{position:absolute;right:120px;top:40px;margin:0}
+
+/* embed: only the phone, for the homepage */
+.emode body{background:transparent;margin:0;overflow:hidden}
+.emode .skip-link,.emode .site-header,.emode .site-footer,.emode .demo-copy,.emode .tour,.emode .build,.emode .panel-foot,.emode .panel-note,.emode .whatif{display:none!important}
+.emode .demo-hero{padding:0}.emode .container{max-width:none;padding:0}.emode .demo-grid{display:block}
+.emode .panel{background:transparent;border:0;padding:0;border-radius:0}
+.emode .phone-box{margin:0 auto}
+
+@media (prefers-reduced-motion: reduce){
+  .hint::after,.searchbar .caret{animation:none}
+  .map,.sheetc,.alert,.snack,.over,.dmenu{transition:none}
+}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand-link" href="/">
+        <img class="brand-logo" src="/assets/logo-80.png" width="36" height="36" alt="Rōpū Mapi icon">
+        <span class="brand-text">
+          <span class="brand-name">Rōpū Mapi</span>
+          <span class="brand-by">by Aadized</span>
+        </span>
+      </a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="primary-nav">Menu</button>
+      <nav class="nav-links" id="primary-nav" data-nav-links aria-label="Primary navigation">
+        <a href="/convoy-mode.html">How it works</a>
+        <a href="/demo.html" aria-current="page">Try the demo</a>
+        <a href="/group-road-trips.html">Group trips</a>
+        <a href="/how-to-drive-in-convoy.html">Driving tips</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/zh-tw/" lang="zh-Hant" hreflang="zh-Hant">中文</a>
+        <a class="btn btn-primary btn-sm" href="https://play.google.com/store/apps/details?id=app.ropumapi.convoy" target="_blank" rel="noopener noreferrer">Get on Google Play</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero demo-hero">
+      <div class="container demo-grid">
+      <div class="demo-copy">
+        <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>Interactive demo &middot; sample data</div>
+        <h1>Try a convoy trip, <span class="accent">right here.</span></h1>
+        <p class="hero-lead">Four cars drive from Christchurch to Akaroa on one shared route. Watch it play, or tap the phone and take over: choose the route, suggest a stop, vote, and see what the app does when a car stops or takes a wrong turn.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://play.google.com/store/apps/details?id=app.ropumapi.convoy" target="_blank" rel="noopener noreferrer">Install on Google Play</a>
+          <a class="btn btn-secondary" href="/convoy-mode.html">How group travel works</a>
+        </div>
+      </div>
+      <div class="stage">
+        <div class="panel">
+          <div class="vhead" aria-hidden="true"><img src="/assets/icon-512.png" alt=""><span>Rōpū Mapi</span></div>
+          <p class="vcap" id="vcap" aria-hidden="true"></p>
+          <div class="ogcopy" aria-hidden="true">
+            <div class="vhead"><img src="/assets/icon-512.png" alt=""><span>Rōpū Mapi</span></div>
+            <p class="og-h">Four cars.<br>One map.</p>
+            <p class="og-s">Try the interactive demo: a convoy from Christchurch to Akaroa.</p>
+            <p class="og-u">aadized.com/demo</p>
+          </div>
+          <div class="endcard" id="endcard" aria-hidden="true">
+            <img src="/assets/icon-512.png" alt="">
+            <p class="ec-h">Rōpū Mapi</p>
+            <p class="ec-s">Convoy navigation for group road trips</p>
+            <p class="ec-p">Free on Google Play · New Zealand &amp; Taiwan</p>
+            <p class="ec-u">Try the demo: aadized.com/demo</p>
+          </div>
+          <svg class="contours" viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true" id="contours"></svg>
+          <div class="phone-box" id="phoneBox">
+            <div class="phone" id="phone">
+            <div class="screen" id="screen" role="application" aria-label="Interactive Rōpū Mapi preview">
+              <div class="notch"></div>
+              <div class="statusbar" id="statusbar"><span id="clock">10:00</span><span class="sys">
+                <svg width="16" height="11" viewBox="0 0 16 11" aria-hidden="true"><path fill="currentColor" d="M1 8h2v3H1zM5 6h2v5H5zM9 3h2v8H9zM13 0h2v11h-2z"/></svg>
+                <span>5G</span>
+                <svg width="22" height="11" viewBox="0 0 22 11" aria-hidden="true"><rect x=".5" y=".5" width="18" height="10" rx="2.5" fill="none" stroke="currentColor"/><rect x="2" y="2" width="13" height="7" rx="1.3" fill="currentColor"/><rect x="19.5" y="3.5" width="2" height="4" rx="1" fill="currentColor"/></svg>
+              </span></div>
+
+              <div class="snack" id="snack"><i class="ms">info</i><div><b></b><span></span></div></div>
+              <div class="map" id="map"><svg id="mapSvg" width="900" height="1400" viewBox="0 0 900 1400" aria-hidden="true"><g id="cam"></g></svg></div>
+
+              <!-- 1 ROUTE CHOICES -->
+              <div class="ui" id="uiPlan">
+                <div class="searchbar float">
+                  <button class="ibtn" aria-label="Menu" data-info="menu"><i class="ms">menu</i></button>
+                  <div class="q"><span>Akaroa</span><i class="caret"></i></div>
+                  <button class="ibtn" aria-label="Clear" data-info="clear"><i class="ms">close</i></button>
+                </div>
+                <div class="modes float" role="group" aria-label="Travel mode">
+                  <button class="mode on" data-mode="car"><i class="ms">check</i><span data-t="Car">Car</span></button>
+                  <button class="mode" data-mode="bike"><i class="ms">directions_bike</i><span data-t="Bike">Bike</span></button>
+                  <button class="mode" data-mode="walk"><i class="ms">directions_walk</i><span data-t="Walk">Walk</span></button>
+                </div>
+                <div class="wx float" aria-label="Weather"><i class="ms f">partly_cloudy_day</i><div><b>+18°C</b><span data-t="Mostly sunny">Mostly sunny</span></div></div>
+                <div class="sheetc" id="planSheet">
+                  <div class="handle"></div>
+                  <div class="shead"><h3 data-t="Route choices">Route choices</h3><span class="sub" data-t="Christchurch → Akaroa">Christchurch → Akaroa</span></div>
+                  <div class="routes">
+                    <button class="rc on" data-route="main">
+                      <span class="top"><span class="badge" data-t="Fastest">Fastest</span><span class="delta"></span></span>
+                      <span class="tm" id="rcMainT">1 h 24 min</span>
+                      <span class="via" id="rcMainVia">via SH75, Little River</span>
+                      <span class="delay" id="rcMainDelay">Delays: roadworks near Tai Tapu</span>
+                      <span class="meta" id="rcMainMeta">Arrive 11:24 AM · 82 km</span>
+                    </button>
+                    <button class="rc" data-route="alt">
+                      <span class="top"><span class="badge" data-t="Option 2">Option 2</span><span class="delta">+9 min</span></span>
+                      <span class="tm" id="rcAltT">1 h 33 min</span>
+                      <span class="via" id="rcAltVia">via Gebbies Pass</span>
+                      <span class="delay" id="rcAltDelay">&nbsp;</span>
+                      <span class="meta" id="rcAltMeta">Arrive 11:33 AM · 84 km</span>
+                    </button>
+                  </div>
+                  <div class="row">
+                    <button class="chip" data-info="leave"><i class="ms">schedule</i><span data-t="Leave now">Leave now</span></button>
+                    <button class="chip warn" data-info="events"><i class="ms">construction</i><span data-t="1 road event">1 road event</span></button>
+                  </div>
+                  <div class="row">
+                    <button class="chip" data-cat="trails"><i class="ms">hiking</i><span data-t="Trails">Trails</span></button>
+                    <button class="chip" data-cat="fuel"><i class="ms">local_gas_station</i><span data-t="Fuel">Fuel</span></button>
+                    <button class="chip" data-cat="food"><i class="ms">restaurant</i><span data-t="Food">Food</span></button>
+                    <button class="chip" data-cat="rest"><i class="ms">local_cafe</i><span data-t="Rest">Rest</span></button>
+                  </div>
+                  <button class="btn primary" id="btnGo"><i class="ms f">navigation</i><span data-t="Start navigation">Start navigation</span></button>
+                  <div class="grid2">
+                    <button class="btn tonal" id="btnConvoy"><i class="ms">groups</i><span data-t="Convoy trip">Convoy trip</span></button>
+                    <button class="btn outlined" id="btnPreview"><i class="ms">map</i><span data-t="Preview">Preview</span></button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 2 CONVOY READY (native sheet in the app) -->
+              <div class="ui" id="uiConvoy" hidden>
+                <div class="sheetc">
+                  <div class="handle"></div>
+                  <div class="shead" style="align-items:center"><div><h3 data-t="Convoy ready">Convoy ready</h3><div class="sub" style="font-size:12.5px" data-t="Christchurch → Akaroa · you lead">Christchurch → Akaroa · you lead</div></div><button class="xbtn" id="cvClose" aria-label="Close"><i class="ms">close</i></button></div>
+                  <div class="qrbox">
+                    <svg class="qr" id="qr" viewBox="0 0 25 25" aria-label="Sample QR code"></svg>
+                    <div>
+                      <div class="lbl" data-t="Scan, or type the code in Join">Scan, or type the code in Join</div>
+                      <div class="code">KMRTWP</div>
+                      <div class="row2"><button class="sbtn" id="btnCopy"><i class="ms">content_copy</i><span data-t="Copy">Copy</span></button><button class="sbtn" data-info="share"><i class="ms">share</i><span data-t="Share">Share</span></button></div>
+                    </div>
+                  </div>
+                  <div class="roster-h"><span id="joinedTxt">1 of 4 joined</span></div>
+                  <ul class="roster" id="memberList"></ul>
+                  <button class="btn primary" id="btnStartConvoy" disabled><i class="ms f">navigation</i><span data-t="Start convoy drive">Start convoy drive</span></button>
+                </div>
+              </div>
+
+              <!-- 3 DRIVING -->
+              <div class="ui" id="uiDrive" hidden>
+                <div class="banner">
+                  <div class="main"><i class="ms" id="bnIco">turn_slight_right</i><div class="txt"><div class="dist" id="bnDist">850 m</div><div class="ins" id="bnIns">Bear right · Halswell Road</div></div></div>
+                  <div class="then"><span data-t="Then">Then</span><i class="ms" id="thIco">straight</i><span class="road" id="thRoad">Christchurch Akaroa Road</span><span class="lanes" id="lanes"></span></div>
+                </div>
+                <button class="cchip float" id="cchip"><span class="av" id="cAv"></span><span id="cTxt">Tūī 350 m ahead · all 4 together</span><i class="ms">add_location_alt</i></button>
+                <div class="alert" id="alert"><i class="ms"></i><div><b></b><span></span></div></div>
+                <div class="mbtns">
+                  <button class="mbtn float" data-info="weather" aria-label="Weather"><i class="ms f" style="color:#FDD663">partly_cloudy_day</i><small>18°</small></button>
+                  <button class="mbtn float" id="btnVoiceIn" aria-label="Voice"><i class="ms" id="voiceIco">volume_off</i></button>
+                  <button class="mbtn float blue" id="btnRecenter" aria-label="Re-centre"><i class="ms f">my_location</i></button>
+                </div>
+                <div class="speedo"><div class="dial" id="dial"><b id="spd">0</b><span>km/h</span></div><div class="limit" id="limit" role="img" aria-label="Speed limit">50</div></div>
+                <div class="dcard">
+                  <div class="eta"><b id="etaT">11:24 AM</b><span id="remT">1 h 24 min · 82.0 km</span></div>
+                  <button class="more" id="btnMore" aria-label="More options"><i class="ms">more_horiz</i></button>
+                  <button class="exit" id="btnExit"><i class="ms">close</i><span data-t="Exit">Exit</span></button>
+                </div>
+                <div class="dmenu" id="dmenu" role="menu">
+                  <button id="mFind" role="menuitem"><i class="ms">add_location_alt</i><span data-t="Find a stop">Find a stop</span></button>
+                  <button id="mConvoy" role="menuitem"><i class="ms">groups</i><span data-t="Start a convoy">Start a convoy</span></button>
+                  <button id="mDirs" role="menuitem"><i class="ms">format_list_bulleted</i><span data-t="Directions">Directions</span></button>
+                  <button id="mView" role="menuitem"><i class="ms">explore</i><span data-t="Map view">Map view</span><em id="viewLbl">3D</em></button>
+                  <button id="mMenu" role="menuitem"><i class="ms">settings</i><span data-t="Menu &amp; settings">Menu &amp; settings</span></button>
+                </div>
+              </div>
+
+              <!-- 4a SUGGEST A STOP -->
+              <div class="over" id="ovSuggest" hidden>
+                <div class="sheetc">
+                  <div class="handle"></div>
+                  <div class="shead" style="align-items:center"><div><h3 data-t="Suggest a stop">Suggest a stop</h3><div class="sub" style="font-size:12px;white-space:normal" data-t="Places along the route ahead · the group votes">Places along the route ahead · the group votes</div></div><button class="xbtn" id="sgClose" aria-label="Close"><i class="ms">close</i></button></div>
+                  <div class="field"><i class="ms">search</i><span data-t="Search along the route">Search along the route</span><span class="mic"><i class="ms">mic</i></span></div>
+                  <div class="hint2" data-t="Typing is for passengers. While moving: pick a category or use the mic.">Typing is for passengers. While moving: pick a category or use the mic.</div>
+                  <div class="row" id="sgCats"></div>
+                  <div class="places" id="sgList"></div>
+                  <button class="btn primary" id="sgGo" disabled><i class="ms">how_to_vote</i><span data-t="Suggest">Suggest</span></button>
+                </div>
+              </div>
+
+              <!-- 4b YOUR SUGGESTION: WAITING FOR VOTES -->
+              <div class="over" id="ovWait" hidden>
+                <div class="sheetc">
+                  <div class="vtag"><span><i class="ms">how_to_vote</i><span data-t="Your suggestion">Your suggestion</span></span><em id="wClose"></em></div>
+                  <p class="vtitle" id="wName">Hilltop Tavern</p>
+                  <div class="vsub" id="wSub"></div>
+                  <div class="tally" id="wTally"><i></i><i></i><i></i><i></i></div>
+                  <div class="tallyt" id="wTallyT"></div>
+                  <ul class="roster" id="wRoster"></ul>
+                  <button class="btn danger" id="wWithdraw"><i class="ms">undo</i><span data-t="Withdraw suggestion">Withdraw suggestion</span></button>
+                </div>
+              </div>
+
+              <!-- 4 A FRIEND'S SUGGESTION: VOTE -->
+              <div class="over" id="ovVote" hidden>
+                <div class="sheetc">
+                  <div class="vtag"><span><i class="ms" id="vIco">restaurant</i><span data-t="Pit stop proposed">Pit stop proposed</span></span><em id="vClose"></em></div>
+                  <p class="vtitle" id="vName">Barrys Bay Cheese</p>
+                  <div class="vsub" id="vDesc">Cheese factory and shop on the harbour</div>
+                  <div class="vsub" id="vWhere" style="margin-top:-8px"></div>
+                  <div class="vby"><i style="background:#60A5FA"></i><span id="vBy">Suggested by Tūī</span></div>
+                  <div class="tally" id="vTally"><i></i><i></i><i></i><i></i></div>
+                  <div class="tallyt" id="vTallyT"></div>
+                  <div class="vbtns"><button class="btn primary" id="voteYes" style="height:48px"><i class="ms">thumb_up</i><span data-t="Vote yes">Vote yes</span></button><button class="btn outlined" id="voteNo" style="height:48px" data-t="No thanks">No thanks</button></div>
+                </div>
+              </div>
+
+              <!-- DIRECTIONS (turn list) -->
+              <div class="over" id="ovDirs" hidden>
+                <div class="sheetc">
+                  <div class="handle"></div>
+                  <div class="shead" style="align-items:center"><h3 data-t="Directions">Directions</h3><button class="xbtn" id="dirClose" aria-label="Close"><i class="ms">close</i></button></div>
+                  <ol class="dirs" id="dirList"></ol>
+                </div>
+              </div>
+
+              <!-- EXIT CONFIRM -->
+              <div class="over" id="ovExit" hidden>
+                <div class="sheetc">
+                  <div class="handle"></div>
+                  <p class="atitle" data-t="Exit navigation?">Exit navigation?</p>
+                  <div class="asub" data-t="The convoy carries on without you.">The convoy carries on without you.</div>
+                  <div class="grid2"><button class="btn primary" id="exKeep" style="height:48px" data-t="Keep navigating">Keep navigating</button><button class="btn danger" id="exGo" style="height:48px"><i class="ms">close</i><span data-t="Exit">Exit</span></button></div>
+                </div>
+              </div>
+
+              <!-- 5a ARRIVING -->
+              <div class="ui" id="uiArriving" hidden>
+                <div class="abanner"><i class="ms f">flag</i><div><b data-t="Arrived">Arrived</b><span data-t="Destination on your right">Destination on your right</span></div></div>
+                <div class="sheetc">
+                  <div class="handle"></div>
+                  <div style="display:flex;gap:12px;align-items:center"><span class="aico"><i class="ms f">where_to_vote</i></span><p class="atitle" data-t="You've reached Rue Lavaud">You've reached Rue Lavaud</p></div>
+                  <div class="asub" data-t="Navigation will finish on its own. Nothing to do.">Navigation will finish on its own. Nothing to do.</div>
+                  <div class="grid2"><button class="btn keep" id="btnKeep"><i class="ms">directions_car</i><span data-t="Keep driving">Keep driving</span></button><button class="btn endnow" id="btnEndNow"><i class="ms f">flag</i><span data-t="End now">End now</span></button></div>
+                </div>
+              </div>
+
+              <!-- 5 TRIP SUMMARY -->
+              <div class="ui" id="uiArrive" hidden>
+                <div class="sheetc">
+                  <div class="handle"></div>
+                  <div class="okline"><i class="ms f">check_circle</i><span data-t="Destination reached">Destination reached</span></div>
+                  <p class="atitle" style="font-size:25px;line-height:30px" data-t="You've arrived">You've arrived</p>
+                  <div class="asub">Rue Lavaud, Akaroa</div>
+                  <div class="stats">
+                    <div><b id="stKm">82.0 km</b><span data-t="Distance">Distance</span></div>
+                    <div><b id="stTime">1 h 39 min</b><span data-t="Drive time">Drive time</span></div>
+                    <div><b id="stStops">1</b><span data-t="Pit stop">Pit stop</span></div>
+                  </div>
+                  <div class="arrc" id="arrRow"><span class="av"><i style="background:#A78BFA"></i><i style="background:#60A5FA"></i><i style="background:#F472B6"></i><i style="background:#FBBF24"></i></span><span id="arrConvoy">Convoy: 4 of 4 arrived</span><i class="ms f">check_circle</i></div>
+                  <button class="btn primary" id="btnDone"><i class="ms">check</i><span data-t="Done">Done</span></button>
+                  <button class="btn tonal" id="btnAgain"><i class="ms">add_location_alt</i><span data-t="Plan another trip">Plan another trip</span></button>
+                </div>
+              </div>
+            </div>
+
+            </div>
+          </div>
+          <div class="panel-foot">
+            <button class="tog" id="togAuto" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true" id="autoIco"><path fill="currentColor" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg><span id="autoLbl">Auto-play on</span></button>
+            <button class="tog" id="togVoice" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>Voice</button>
+            <button class="tog" id="togLang" type="button" aria-pressed="false">EN / 繁中</button>
+          </div>
+          <p class="panel-note">Tap anything on the phone to take over</p>
+        </div>
+        <div class="whatif" id="whatif" role="group" aria-label="Make something happen">
+          <p class="wi-h">Make something happen</p>
+          <div class="wi-row">
+            <button class="wib" id="wiStop" type="button">Weka stops</button>
+            <button class="wib" id="wiWrong" type="button">Pūkeko takes a wrong turn</button>
+            <button class="wib" id="wiTui" type="button">Tūī suggests a stop</button>
+          </div>
+          <div class="wi-row">
+            <span class="wi-l">Your speed</span>
+            <button class="wib sm" id="wiSlower" type="button" aria-label="Drive 10 km/h slower">−10</button>
+            <span class="wi-v" id="wiSpeed" aria-live="polite">At the limit</span>
+            <button class="wib sm" id="wiFaster" type="button" aria-label="Drive 10 km/h faster">+10</button>
+            <button class="wib ghost" id="wiNight" type="button" aria-pressed="false">Night map</button>
+          </div>
+          <p class="wi-note" id="wiNote">Start a drive to use these.</p>
+        </div>
+      </div>
+      <section class="tour" aria-labelledby="tourH">
+        <h2 id="tourH">Christchurch to Akaroa, as a convoy of four</h2>
+        <p>Jump to any part of the trip, or tap the phone to take over. You choose the route and the stops, and the buttons under the phone make things happen on the road.</p>
+        <ol id="tour">
+          <li><button class="step" type="button" data-go="plan"><span class="n">1</span><span><b>Plan the route</b><span class="d">Two routes side by side, with live delays and NZTA roadworks shown before you leave. Pick Option 2 to drive Gebbies Pass and miss the roadworks.</span></span></button></li>
+          <li><button class="step" type="button" data-go="convoy"><span class="n">2</span><span><b>Start a convoy</b><span class="d">Friends scan the QR code or type the 6-letter code, then join with a nickname. Nobody needs an account.</span></span></button></li>
+          <li><button class="step" type="button" data-go="drive"><span class="n">3</span><span><b>Drive together</b><span class="d">Turn arrows with lane guidance, the speed limit, and a convoy chip that shows who is ahead. If a car stops, everyone is told.</span></span></button></li>
+          <li><button class="step" type="button" data-go="suggest"><span class="n">4</span><span><b>Suggest a stop</b><span class="d">Open ••• › Find a stop and pick a place. Three yes votes put it on every car’s route. A café on the way wins; a detour for cheese may not.</span></span></button></li>
+          <li><button class="step" type="button" data-go="vote"><span class="n">5</span><span><b>Vote on a friend’s stop</b><span class="d">Tūī suggests a stop and the other two split, so your vote decides.</span></span></button></li>
+          <li><button class="step" type="button" data-go="arrive"><span class="n">6</span><span><b>Arrive</b><span class="d">Navigation finishes on its own at Rue Lavaud, then shows the trip summary.</span></span></button></li>
+        </ol>
+      </section>
+      </div>
+    </section>
+    <section class="section section-alt build" aria-labelledby="buildH">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Behind the demo</div>
+          <h2 id="buildH">How it’s built</h2>
+          <p>Built by one developer, on open map data with live traffic from TomTom.</p>
+        </div>
+        <dl class="build-list">
+          <dt>Maps and routing</dt><dd>MapLibre GL with OpenStreetMap data and OpenFreeMap tiles. Routes come from OSRM and Valhalla. Each option can be the fastest, the shortest or the one with fewer traffic lights, and routes can keep to sealed roads.</dd>
+          <dt>Traffic and roadworks</dt><dd>TomTom live traffic colours the route and is checked again during the drive. Closures and roadworks from the NZ Transport Agency feed are planned around.</dd>
+          <dt>Convoy sync</dt><dd>A Node.js and Socket.IO server relays positions and votes. Drivers join with a code or a QR scan and a nickname. There are no accounts, and positions are kept in server memory only.</dd>
+          <dt>On the drive</dt><dd>Spoken directions with lane guidance and speed limits. The map for the route is saved on the phone, so directions keep going where the signal drops out.</dd>
+          <dt>App shell</dt><dd>One web codebase inside a native Android shell (Capacitor). The pop-ups and the menu are native Jetpack Compose in Material 3, with native text-to-speech and a foreground location service for screen-off driving.</dd>
+          <dt>Languages</dt><dd>English and Traditional Chinese (Taiwan). Try the 繁中 button under the phone.</dd>
+          <dt>Releases</dt><dd>Built in GitHub Actions. Each release candidate has to pass an emulator soak test before it goes to Google Play.</dd>
+        </dl>
+        <p class="demo-note">This is an interactive preview that runs on sample data. The map is a simplified drawing of Canterbury and Banks Peninsula, and the app’s screens are redrawn for this page. The speed limits, roadworks, traffic, callsigns, votes and convoy code are examples. The real app uses live GPS, open map data and live traffic.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <strong>Rōpū Mapi</strong> &mdash; offered by <strong>Aadized</strong>
+          <div>Support &amp; privacy enquiries: <a href="mailto:support@aadized.com">support@aadized.com</a></div>
+        </div>
+        <nav class="footer-links" aria-label="Footer navigation">
+          <a href="/">Home</a>
+          <a href="/convoy-mode.html">How it works</a>
+          <a href="/demo.html">Interactive demo</a>
+          <a href="/group-road-trips.html">Group trips</a>
+          <a href="/how-to-drive-in-convoy.html">Driving tips</a>
+          <a href="https://play.google.com/store/apps/details?id=app.ropumapi.convoy" target="_blank" rel="noopener noreferrer">Google Play</a>
+          <a href="/privacy.html">Privacy Policy</a>
+          <a href="/terms.html">Terms &amp; Credits</a>
+          <a href="/zh-tw/" lang="zh-Hant" hreflang="zh-Hant">中文</a>
+        </nav>
+      </div>
+      <p class="footer-note">Map data &copy; OpenStreetMap contributors (ODbL). Road event data from NZ Transport Agency Waka Kotahi. Weather by Open-Meteo.com. Rōpū Mapi is free software provided without warranty; always obey road rules and posted signs.</p>
+    </div>
+  </footer>
+
+<script>
+(() => {
+'use strict';
+const MODE = (location.hash || '').replace('#', '');
+const VIDEO = MODE === 'video' || MODE === 'og';
+const EMBED = MODE === 'embed' || MODE === 'embed-zh';
+if (VIDEO) document.documentElement.classList.add('vmode', 'vmode-' + MODE);
+if (EMBED) document.documentElement.classList.add('emode');
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const NS = 'http://www.w3.org/2000/svg';
+const mk = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+/* ---------------- i18n (zh-TW strings come from the app's own 00d-i18n-zh-tw.js where it has them) ---------------- */
+let lang = 'en';
+const ZH = {
+  'Car':'汽車','Bike':'自行車','Walk':'步行','Mostly sunny':'大致晴朗','Route choices':'路線選項','Christchurch → Akaroa':'基督城 → 阿卡羅阿',
+  'Fastest':'最快','Option 2':'選項 2','Leave now':'現在出發','1 road event':'1 則道路事件','Trails':'步道','Fuel':'加油','Food':'餐飲','Rest':'休息','Coffee':'咖啡',
+  'Start navigation':'開始導航','Convoy trip':'車隊行程','Preview':'預覽','Convoy ready':'車隊已就緒','Christchurch → Akaroa · you lead':'基督城 → 阿卡羅阿 · 你是領隊',
+  'Scan, or type the code in Join':'掃描，或在「加入」輸入代碼','Copy':'複製','Share':'分享','{n} of {m} joined':'{m} 人中 {n} 人已加入','Leader':'領隊','Joined':'已加入','Joining…':'加入中…',
+  'Start convoy drive':'開始車隊行程','Then':'接著','Exit':'離開','Find a stop':'尋找停靠點','Start a convoy':'建立車隊','Directions':'路線指引','Map view':'地圖檢視','Menu & settings':'選單與設定',
+  'Suggest a stop':'建議停靠點','Places along the route ahead · the group votes':'前方路線沿途的地點 · 由車隊投票','Search along the route':'搜尋沿途地點',
+  'Typing is for passengers. While moving: pick a category or use the mic.':'打字請交給乘客。行駛中請選擇類別或使用麥克風。','Suggest':'建議',
+  'Your suggestion':'你的建議','Withdraw suggestion':'撤回建議','Closes in {t}':'{t} 後截止','Pit stop proposed':'有人提議停靠','Cheese factory and shop on the harbour':'港邊的起司工廠與商店',
+  'Suggested by {name}':'由 {name} 提議','Vote yes':'投同意','No thanks':'不用了','Arrived':'已抵達','Destination on your right':'目的地在您右側',
+  "You've reached Rue Lavaud":'你已抵達 Rue Lavaud','Navigation will finish on its own. Nothing to do.':'導航會自動結束，不需要操作。','Keep driving':'繼續行駛','End now':'立即結束',
+  'Destination reached':'已抵達目的地',"You've arrived":'你已抵達','Distance':'距離','Drive time':'行駛時間','Pit stop':'休息站','Pit stops':'休息站','Done':'完成','Plan another trip':'規劃下一趟',
+  'Convoy: {n} of {m} arrived':'車隊：{m} 輛中 {n} 輛已抵達','via {r}':'經由 {r}','Arrive {t}':'{t} 抵達','Delays: roadworks near Tai Tapu':'延誤：Tai Tapu 附近道路施工',
+  '{a} km ahead · {d}':'前方 {a} 公里 · {d}','On the route':'位於路線上','Just off the route':'稍微偏離路線','Lookout over the harbour':'可眺望港灣',
+  '{a} km ahead · adds about {m} min':'前方 {a} 公里 · 約多 {m} 分鐘','On the route · {a} km ahead · adds about {m} min':'位於路線上 · 前方 {a} 公里 · 約多 {m} 分鐘',
+  '{n} of {m} said yes · needs {k}':'{m} 人中 {n} 人同意 · 需要 {k} 人','Yes':'同意','No':'不同意','Waiting':'等待中','(you)':'（你）',
+  '{name} {d} ahead · all 4 together':'{name} 領先 {d} · 4 輛都在一起','{name} stopped · {d} behind':'{name} 已停車 · 落後 {d}',
+  'Bear right':'靠右行駛','Continue':'繼續直行','Keep right':'靠右','Turn right':'右轉','Arrive':'抵達',
+  'Starting navigation to {dest}.':'開始導航至 {dest}。','In {d}, {a} onto {r}.':'{d} 後，{a}進入 {r}。','In {d}, you will arrive at {r}.':'{d} 後，你將抵達 {r}。',
+  'Roadworks in {d}':'{d} 後有道路施工','SH75 near Tai Tapu · NZTA':'SH75 Tai Tapu 附近 · NZTA','Delays ahead':'前方有延誤',
+  '{name} has stopped':'{name} 已停車','Stopped for 3 min · {d} behind':'已停車 3 分鐘 · 落後 {d}','Convoy notice: {name} has stopped.':'車隊通知：{name} 已停車。',
+  'Convoy back together':'車隊已重新集合','All 4 cars in formation':'4 輛車隊形良好','Convoy regrouped. All vehicles in formation.':'車隊已重新集合，所有車輛隊形良好。',
+  'Stop added for everyone':'已為所有人加入停靠點','Pit stop: {name}':'休息站：{name}','Back on the road shortly':'稍後繼續上路',
+  'Pit stop proposed: {name}. Waiting for votes.':'已提議休息站：{name}。等待投票。','Not enough votes':'票數不足','{name} · {n} of {m} said yes':'{name} · {m} 人中 {n} 人同意',
+  'Suggestion withdrawn':'已撤回建議','Speed Bump Ahead':'前方有減速丘','Max 30 km/h':'限速 30 公里','You have arrived at {dest}.':'你已抵達 {dest}。',
+  'Navigation stays on until you stop driving':'在你停車前導航會繼續','{n} nearby, shown on map':'附近 {n} 個地點，已標示於地圖','Hid those on the map':'已在地圖上隱藏',
+  'This demo plans the car route':'此示範僅規劃汽車路線','This demo drives the fastest route':'此示範以最快路線行駛','Code copied':'已複製代碼',
+  'Sharing opens your phone’s share sheet in the app':'在 App 中會開啟手機的分享選單','The menu has settings, language and help in the app':'在 App 中，選單包含設定、語言與說明',
+  'Search is fixed to Akaroa in this demo':'此示範的搜尋固定為 Akaroa','Leave now or pick a time to arrive by':'現在出發，或選擇希望抵達的時間',
+  'Akaroa: 18°C, mostly sunny (sample)':'阿卡羅阿：18°C，大致晴朗（範例）','Recentred on your car':'已重新置中','You are already in a convoy':'你已在車隊中',
+  'The turn list opens here in the app':'在 App 中，這裡會開啟轉彎清單','Avoids the roadworks':'避開道路施工','Keep left':'靠左','Turn left':'左轉',
+  'This route avoids the roadworks on SH75':'這條路線避開 SH75 的道路施工','{name} took a wrong turn':'{name} 走錯路了','{m} m off route · rerouting':'偏離路線 {m} 公尺 · 重新規劃中',
+  'Alert: {name} is off route.':'注意：{name} 已偏離路線。','{name} is back on the route':'{name} 已回到路線上','{name} off route · {d}':'{name} 偏離路線 · {d}',
+  'Café and store in the village':'村裡的咖啡館與商店','Café and lookout above Akaroa Harbour':'阿卡羅阿港上方的咖啡館與觀景點','No places left along the route':'沿途已沒有可停靠的地點',
+  'Finish the current stop first':'請先完成目前的停靠','Start a convoy to suggest stops to the group':'建立車隊後才能向大家建議停靠點','Exit navigation?':'結束導航？',
+  'The convoy carries on without you.':'車隊會在沒有你的情況下繼續前進。','Keep navigating':'繼續導航','Convoy started':'車隊已建立','Friends are joining behind you':'朋友正在你後方加入',
+  '{n} of {m} said yes':'{m} 人中 {n} 人同意','Voice on':'語音開啟','Voice off':'語音關閉','min':'分鐘','Map view: {v}':'地圖檢視：{v}'
+};
+const t = (k, v) => { let s = (lang === 'zh' && ZH[k]) || k; if (v) for (const x in v) s = s.split('{' + x + '}').join(v[x]); return s; };
+function applyStatic(){ $$('[data-t]').forEach(e => { e.textContent = t(e.dataset.t); }); refreshPlanText(); renderMembers(); if (S.sug) renderSuggest(); if (S.state === 'arrive') renderSummary(); }
+
+/* ---------------- geometry helpers ---------------- */
+const P = s => s.trim().split(/\s+/).map(p => p.split(',').map(Number));
+function smooth(a, closed){
+  const n = a.length; let d = 'M' + a[0][0] + ',' + a[0][1];
+  const last = closed ? n : n - 1;
+  for (let i = 0; i < last; i++){
+    const p0 = a[closed ? (i - 1 + n) % n : Math.max(i - 1, 0)], p1 = a[i], p2 = a[(i + 1) % n], p3 = a[closed ? (i + 2) % n : Math.min(i + 2, n - 1)];
+    const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6];
+    d += 'C' + c1.map(v => v.toFixed(1)) + ' ' + c2.map(v => v.toFixed(1)) + ' ' + p2[0] + ',' + p2[1];
+  }
+  return closed ? d + 'Z' : d;
+}
+const polyD = a => 'M' + a.map(p => p.join(',')).join('L') + 'Z';
+
+/* simplified Canterbury + Banks Peninsula, 1 unit ≈ 75 m */
+const LAND = P(`-900,-900 585,-900 588,60 585,180 600,250 650,262 700,280 760,300 850,360 930,430 985,520 995,600 960,700 900,780 840,840 790,880 740,900 660,880 600,850 540,830 470,850 300,900 100,960 -900,1080`);
+const PLAINS = P(`-900,-900 600,-900 590,190 560,300 520,400 470,480 440,560 470,640 505,700 460,760 300,770 -900,820`);
+const LYTTELTON_H = P(`700,278 668,305 640,330 600,360 560,393 572,408 612,388 660,352 700,318 735,298`);
+const AKAROA_H = P(`790,900 778,822 770,760 755,700 742,660 726,668 720,720 730,790 745,860 752,905`);
+const ELLESMERE = P(`120,905 210,820 300,768 380,746 450,760 505,800 488,832 400,858 260,895 150,925`);
+const FORSYTH = P(`532,702 556,716 570,770 552,806 530,770`);
+const ESTUARY = P(`548,168 580,160 594,200 566,218 548,200`);
+const URBAN = P(`250,40 330,26 430,38 530,70 576,150 562,232 470,252 380,262 300,252 236,204 218,120`);
+const MAIN = P(`335,118 330,150 318,200 316,250 340,300 360,335 377,375 395,430 405,490 425,550 462,612 498,660 522,692 540,688 552,666 568,676 584,652 600,642 615,632 636,646 655,664 678,676 700,694 712,690 722,668 736,652 750,656 762,686 776,738 788,792 798,835`);
+const ALT_HEAD = P(`335,118 345,165 372,215 405,252 452,288 500,322 530,365 548,410 525,450 492,492 462,530 440,560`);
+const ALT = ALT_HEAD.concat(MAIN.slice(MAIN.findIndex(p => p[0] === 462)));
+
+const PLACES = { chch:[335,118], halswell:[318,200], taitapu:[345,318], motu:[405,490], little:[522,692], hilltop:[615,632], barrys:[700,694], duv:[748,654], akaroa:[798,835] };
+const LABELS = [
+  {txt:'Christchurch', sub:'Ōtautahi', x:335, y:96, cls:'big', min:0},
+  {txt:'Akaroa', x:820, y:842, cls:'big', min:0, anchor:'start'},
+  {txt:'Little River', x:508, y:706, min:0.25, anchor:'end'},
+  {txt:'Hilltop', x:612, y:618, min:0.9},
+  {txt:'Tai Tapu', x:330, y:322, min:0.6, anchor:'end'},
+  {txt:'Motukarara', x:392, y:492, min:0.6, anchor:'end'},
+  {txt:'Barrys Bay', x:694, y:712, min:0.9, anchor:'end'},
+  {txt:'Duvauchelle', x:756, y:640, min:0.9, anchor:'start'},
+  {txt:'Lyttelton', x:640, y:296, min:0.6},
+  {txt:'Halswell', x:298, y:206, min:1.2, anchor:'end'},
+  {txt:'Dyers Pass', x:392, y:212, min:0.6, anchor:'start'},
+  {txt:'Governors Bay', x:510, y:340, min:0.6, anchor:'end'},
+  {txt:'Teddington', x:556, y:424, min:0.9, anchor:'start'},
+  {txt:'Gebbies Pass', x:506, y:496, min:0.6, anchor:'start'},
+  {txt:'Te Waihora / Lake Ellesmere', x:300, y:830, cls:'water', min:0},
+  {txt:'Akaroa Harbour', x:742, y:776, cls:'water', min:0.9, rot:-80},
+  {txt:'Lyttelton Harbour', x:640, y:350, cls:'water', min:0.6, rot:-38},
+  {txt:'BANKS PENINSULA', x:860, y:470, cls:'region', min:0},
+  {txt:'Pacific Ocean', x:880, y:960, cls:'water', min:0},
+  {txt:'Pegasus Bay', x:720, y:120, cls:'water', min:0}
+];
+const POIS = {
+  food:[{n:'Little River café', p:[526,680], i:'restaurant'},{n:'Hilltop Tavern', p:[622,624], i:'restaurant'},{n:'Barrys Bay Cheese', p:[704,708], i:'restaurant'},{n:'Akaroa waterfront', p:[806,826], i:'restaurant'}],
+  fuel:[{n:'Tai Tapu', p:[352,326], i:'local_gas_station'},{n:'Little River', p:[516,700], i:'local_gas_station'},{n:'Akaroa', p:[800,846], i:'local_gas_station'}],
+  trails:[{n:'Little River Rail Trail', p:[470,640], i:'hiking'},{n:'Montgomery Park', p:[630,612], i:'hiking'}],
+  rest:[{n:'Motukarara', p:[412,500], i:'local_cafe'},{n:'Hilltop lookout', p:[606,646], i:'local_cafe'}]
+};
+const ALT_PLACES = {dyers:[372,215], govbay:[520,345], tedd:[548,410], gebbies:[492,492], join:[440,560]};
+const ME = {name:'Kea', col:'#A78BFA'};
+const MEMBERS = [
+  {id:'tui', name:'Tūī', col:'#60A5FA', o:[26,-20]},
+  {id:'pukeko', name:'Pūkeko', col:'#F472B6', o:[-30,8]},
+  {id:'weka', name:'Weka', col:'#FBBF24', o:[18,28]}
+];
+
+/* ---------------- build the map (light day style, as the app's map in daylight) ---------------- */
+const WATER = '#a6c8ee', LANDC = '#f2efe9';
+const cam = $('#cam');
+const defs = mk('defs', null, $('#mapSvg'));
+mk('path', {d:polyD(LAND)}, mk('clipPath', {id:'clipLand'}, defs));
+mk('path', {d:polyD(PLAINS)}, mk('clipPath', {id:'clipPlains'}, defs));
+mk('path', {d:smooth(URBAN, true)}, mk('clipPath', {id:'clipUrban'}, defs));
+mk('rect', {x:-3000, y:-3000, width:7000, height:7000, fill:WATER}, cam);
+mk('path', {d:polyD(LAND), fill:LANDC}, cam);
+(function paddocks(){
+  const g = mk('g', {'clip-path':'url(#clipPlains)'}, cam);
+  const cols = ['#e6ecd6','#dfe8cd','#ece8d0','#d9e5c8','#efe7c9','#e4ebd9','#dce4c5'];
+  const paths = cols.map(() => []); const belts = [];
+  const a = -14 * Math.PI / 180, ux = Math.cos(a), uy = Math.sin(a);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const w = 30, h = 23;
+  for (let i = -6; i < 30; i++) for (let j = -10; j < 50; j++){
+    const ox = -120 + i * w * ux - j * h * uy, oy = -160 + i * w * uy + j * h * ux;
+    if (ox < -200 || ox > 640 || oy < -200 || oy > 860) continue;
+    const c = [[ox, oy], [ox + w * ux, oy + w * uy], [ox + w * ux - h * uy, oy + w * uy + h * ux], [ox - h * uy, oy + h * ux]];
+    paths[Math.floor(rnd() * cols.length)].push(polyD(c.map(p => [p[0].toFixed(1), p[1].toFixed(1)])));
+    if (rnd() < .32) belts.push('M' + c[0].map(v => v.toFixed(1)) + 'L' + c[1].map(v => v.toFixed(1)));
+    if (rnd() < .16) belts.push('M' + c[1].map(v => v.toFixed(1)) + 'L' + c[2].map(v => v.toFixed(1)));
+  }
+  paths.forEach((p, k) => mk('path', {d:p.join(''), fill:cols[k], stroke:'#f8f5ee', 'stroke-width':1.2}, g));
+  mk('path', {d:belts.join(''), stroke:'#acc896', 'stroke-width':2.2, fill:'none', 'stroke-linecap':'round'}, g);
+})();
+(function hills(){
+  const g = mk('g', {'clip-path':'url(#clipLand)'}, cam);
+  const cones = [[748,690,[250,205,160,118,78]],[640,330,[150,112,76]],[870,560,[120,80]]];
+  const fills = ['#e5ead6','#dde5cc','#d5dfc2','#cdd9b8','#c6d3b0'];
+  cones.forEach(([cx, cy, rs]) => rs.forEach((r, k) => {
+    const pts = []; for (let q = 0; q < 18; q++){ const an = q / 18 * Math.PI * 2, wob = 1 + Math.sin(q * 2.3 + cx) * .07; pts.push([+(cx + Math.cos(an) * r * wob).toFixed(1), +(cy + Math.sin(an) * r * 0.92 * wob).toFixed(1)]); }
+    mk('path', {d:smooth(pts, true), fill:fills[Math.min(k, fills.length - 1)], stroke:'#c3cfae', 'stroke-width':1, 'vector-effect':'non-scaling-stroke'}, g);
+  }));
+})();
+mk('path', {d:smooth(URBAN, true), fill:'#e9e4dd'}, cam);
+(function streets(){
+  const g = mk('g', {'clip-path':'url(#clipUrban)'}, cam); let d = '';
+  for (let x = 200; x < 600; x += 13) d += `M${x},0L${x + 8},300`;
+  for (let y = 20; y < 300; y += 12) d += `M180,${y}L620,${y - 6}`;
+  mk('path', {d, stroke:'#fdfcfa', 'stroke-width':1, fill:'none', 'vector-effect':'non-scaling-stroke'}, g);
+  mk('path', {d:polyD(P('268,92 300,90 302,150 276,152')), fill:'#cfe5b8'}, g);
+  mk('rect', {x:300, y:88, width:72, height:62, fill:'none', stroke:'#f3d08f', 'stroke-width':2.4, 'vector-effect':'non-scaling-stroke'}, g);
+})();
+[LYTTELTON_H, AKAROA_H].forEach(a => mk('path', {d:smooth(a, true), fill:WATER}, cam));
+[ELLESMERE, FORSYTH, ESTUARY].forEach(a => mk('path', {d:smooth(a, true), fill:WATER}, cam));
+mk('path', {d:smooth(P('-400,40 0,30 300,10 588,18')), fill:'none', stroke:WATER, 'stroke-width':5, 'vector-effect':'non-scaling-stroke', 'stroke-linecap':'round'}, cam);
+function road(a, w, col, cas){
+  const d = smooth(a);
+  mk('path', {d, fill:'none', stroke:cas, 'stroke-width':w + 2.4, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'}, cam);
+  mk('path', {d, fill:'none', stroke:col, 'stroke-width':w, 'stroke-linecap':'round', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'}, cam);
+}
+road(P('330,140 260,200 160,290 40,400 -300,700'), 4, '#fcd9a6', '#dcae70');
+road(P('320,150 250,230 180,320 120,420 40,560'), 2.6, '#ffffff', '#d8d0c4');
+road(P('360,140 430,170 520,232 590,282 636,300'), 2.6, '#ffffff', '#d8d0c4');
+road(P('615,632 690,560 790,540 880,610 905,700 850,800'), 2.2, '#ffffff', '#d8d0c4');
+road(P('708,700 700,780 720,850'), 2.2, '#ffffff', '#d8d0c4');
+road(P('335,118 420,60 520,40 588,40'), 2.6, '#ffffff', '#d8d0c4');
+road(MAIN, 3.6, '#fcd9a6', '#dcae70');
+road(ALT_HEAD, 2.6, '#ffffff', '#d8d0c4');
+
+// routes: the chosen one in the app's route blue; the other grey
+const ROUTE = '#4C8DF6', ROUTE_CASE = '#0B3A80', ALT_C = '#9AA3B5', ALT_CASE = '#5D6577';
+const lineAttrs = {fill:'none', 'stroke-linecap':'round', 'stroke-linejoin':'round', 'vector-effect':'non-scaling-stroke'};
+const altCase = mk('path', Object.assign({d:smooth(ALT), stroke:ALT_CASE, 'stroke-width':10, opacity:0}, lineAttrs), cam);
+const altLine = mk('path', Object.assign({d:smooth(ALT), stroke:ALT_C, 'stroke-width':6.5, opacity:0}, lineAttrs), cam);
+const routeCase = mk('path', Object.assign({d:smooth(MAIN), stroke:ROUTE_CASE, 'stroke-width':12}, lineAttrs), cam);
+const routeLine = mk('path', Object.assign({d:smooth(MAIN), stroke:ROUTE, 'stroke-width':8}, lineAttrs), cam);
+const slowLine = mk('path', Object.assign({d:'', stroke:'#F9AB00', 'stroke-width':8}, lineAttrs), cam);   // traffic colour by the roadworks
+
+const gTowns = mk('g', null, cam), gLabels = mk('g', null, cam), gPoi = mk('g', null, cam), gMembers = mk('g', null, cam), gCar = mk('g', null, cam);
+const uprights = [];
+function upright(parent, x, y, opts = {}){ const g = mk('g', null, parent); const u = {g, x, y, ox:opts.ox || 0, oy:opts.oy || 0, min:opts.min || 0, rot:opts.rot || 0}; uprights.push(u); return u; }
+Object.values(ALT_PLACES).slice(1, 4).forEach(p => { const u = upright(gTowns, p[0], p[1], {min:.6}); mk('circle', {r:3.2, fill:'#fff', stroke:'#57534e', 'stroke-width':1.4}, u.g); });
+Object.entries(PLACES).forEach(([k, p]) => { const u = upright(gTowns, p[0], p[1], {min:k === 'chch' || k === 'akaroa' || k === 'little' ? 0 : .6}); mk('circle', {r:3.6, fill:'#fff', stroke:'#57534e', 'stroke-width':1.6}, u.g); });
+LABELS.forEach(L => {
+  const u = upright(gLabels, L.x, L.y, {min:L.min, rot:L.rot});
+  const tx = mk('text', {class:'mlabel ' + (L.cls || ''), 'text-anchor':L.anchor || 'middle', 'font-size':L.cls === 'big' ? 15 : (L.cls === 'region' ? 10 : 11.5)}, u.g);
+  tx.textContent = L.txt;
+  if (L.sub){ const s = mk('text', {class:'mlabel', 'text-anchor':'middle', y:14, 'font-size':10.5, 'font-style':'italic', fill:'#6b5f55'}, u.g); s.textContent = L.sub; }
+});
+function shield(x, y, num, min){
+  const u = upright(gLabels, x, y, {min});
+  mk('path', {d:'M-11,-10h22v9c0,7-6,11-11,13c-5-2-11-6-11-13z', fill:'#c81e1e', stroke:'#fff', 'stroke-width':1.6}, u.g);
+  const tx = mk('text', {y:4, 'text-anchor':'middle', 'font-size':num.length > 1 ? 10 : 11, 'font-weight':700, fill:'#fff', 'font-family':'Roboto Flex,Roboto,sans-serif'}, u.g); tx.textContent = num;
+}
+shield(392, 420, '75', 0.35); shield(190, 262, '1', 0.35); shield(574, 650, '75', 1.2);
+function pin(parent, x, y, icon, label, fill){
+  const u = upright(parent, x, y, {min:0});
+  mk('path', {d:'M0,0 C-4,-6 -13,-10 -13,-20 a13,13 0 1 1 26,0 C13,-10 4,-6 0,0z', fill:fill || '#2B2F3B', stroke:'#fff', 'stroke-width':2}, u.g);
+  const e = mk('text', {y:-13, 'text-anchor':'middle', 'font-size':15, fill:'#FDD663', 'font-family':'Material Symbols Rounded'}, u.g); e.textContent = icon;
+  if (label){ const n = mk('text', {class:'mlabel', x:16, y:-15, 'font-size':10.5}, u.g); n.textContent = label; }
+  return u;
+}
+const poiEls = {};
+Object.entries(POIS).forEach(([cat, list]) => { poiEls[cat] = list.map(o => { const u = pin(gPoi, o.p[0], o.p[1], o.i, o.n); u.g.style.display = 'none'; return u; }); });
+const pitU = pin(gPoi, 619, 626, 'restaurant', '', '#B06000'); pitU.g.style.display = 'none';
+const rwU = upright(gPoi, 0, 0, {min:0});
+mk('rect', {x:-11, y:-11, width:22, height:22, rx:6, fill:'#F9AB00', stroke:'#fff', 'stroke-width':2}, rwU.g);
+(mk('text', {y:6, 'text-anchor':'middle', 'font-size':15, fill:'#3C2A00', 'font-family':'Material Symbols Rounded'}, rwU.g)).textContent = 'construction';
+
+const memU = MEMBERS.map(m => {
+  const u = upright(gMembers, 335, 118, {min:0}); u.m = m;
+  mk('circle', {r:9, fill:m.col, stroke:'#fff', 'stroke-width':3}, u.g);
+  const tx = mk('text', {class:'mlabel', x:13, y:4, 'font-size':11}, u.g); tx.textContent = m.name;
+  return u;
+});
+const carU = upright(gCar, 335, 118, {min:0});
+const carArrow = mk('g', null, carU.g);
+mk('path', {d:'M0,-17 L12,13 L0,6 L-12,13Z', fill:'#f97316', stroke:'#fff', 'stroke-width':2.6, 'stroke-linejoin':'round'}, carArrow);
+mk('path', {d:'M0,-17 L0,6 L-12,13Z', fill:'#ea580c'}, carArrow);
+const youTag = mk('g', null, carU.g);
+mk('rect', {x:-24, y:-44, width:48, height:20, rx:10, fill:'#1A73E8'}, youTag);
+const youTxt = mk('text', {y:-30, 'text-anchor':'middle', 'font-size':11, 'font-weight':700, fill:'#fff', 'font-family':'Roboto Flex,Roboto,sans-serif'}, youTag); youTxt.textContent = '(You)';
+
+function sampler(path){
+  const L = path.getTotalLength(), pts = [], step = 2;
+  for (let s = 0; s <= L; s += step){ const q = path.getPointAtLength(s); pts.push([q.x, q.y]); }
+  const q = path.getPointAtLength(L); pts.push([q.x, q.y]);
+  const at = d => { d = Math.max(0, Math.min(L, d)); const f = d / step, i = Math.min(Math.floor(f), pts.length - 2), r = f - i; return [pts[i][0] + (pts[i + 1][0] - pts[i][0]) * r, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * r]; };
+  const near = p => { let best = 0, bd = 1e9; pts.forEach((q, i) => { const dd = (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2; if (dd < bd){ bd = dd; best = i; } }); return Math.min(L, best * step); };
+  const seg = (d1, d2) => { d1 = Math.max(0, Math.min(L, d1)); d2 = Math.max(0, Math.min(L, d2)); if (d2 <= d1) return ''; const a = at(d1), b = at(d2), i1 = Math.floor(d1 / step) + 1, i2 = Math.floor(d2 / step); return 'M' + a.map(v => v.toFixed(1)) + (i2 >= i1 ? 'L' + pts.slice(i1, i2 + 1).map(q => q.map(v => v.toFixed(1)).join(',')).join('L') : '') + 'L' + b.map(v => v.toFixed(1)); };
+  return {L, at, near, seg, rest:d => seg(d, L)};
+}
+let PHK = 1;
+/* ---------------- routes: SH75 (fastest) or Gebbies Pass (option 2), both drivable ---------------- */
+const RM = sampler(routeLine), RA = sampler(altLine);
+const KM = 82 / RM.L;                                   // km per map unit, the same on both routes
+const ALT_KM = RA.L * KM;
+const FULL_MAIN = routeLine.getAttribute('d'), FULL_ALT = altLine.getAttribute('d');
+const MAIN_MIN = 82 / 58.6 * 60, ALT_MIN = MAIN_MIN + 9;
+const ROUTES = {};
+function buildRoute(id){
+  const smp = id === 'main' ? RM : RA, total = smp.L * KM, k = {};
+  const all = Object.assign({}, PLACES, ALT_PLACES);
+  Object.keys(all).forEach(p => k[p] = smp.near(all[p]) * KM);
+  k.akaroa = total;
+  const r = {id, R:smp, total, km:k, full:id === 'main' ? FULL_MAIN : FULL_ALT, avg:total / ((id === 'main' ? MAIN_MIN : ALT_MIN) / 60),
+    rw:id === 'main' ? {from:9.0, to:12.0, at:10.5} : null};
+  r.ev = {rw:r.rw ? 7.6 : -1, wstop:k.little * 0.42, wgo:k.little * 0.62, sug:k.little * 0.80, tui:k.hilltop + 1.2, bump:total - 1.7};
+  const tail = [
+    {k:k.little, ico:'straight', act:'Continue', road:'Little River'},
+    {k:k.hilltop + 0.05, ico:'turn_slight_right', act:'Keep right', road:'SH75 towards Akaroa', lanes:['turn_slight_left', 'turn_slight_right'], go:1},
+    {k:k.duv + 0.4, ico:'turn_right', act:'Turn right', road:'Christchurch Akaroa Road', lanes:['straight', 'turn_right'], go:1},
+    {k:total, ico:'flag', act:'Arrive', road:'Rue Lavaud, Akaroa'}
+  ];
+  r.man = (id === 'main' ? [
+    {k:k.halswell, ico:'turn_slight_right', act:'Bear right', road:'Halswell Road', lanes:['straight', 'straight', 'turn_slight_right'], go:2},
+    {k:k.taitapu, ico:'straight', act:'Continue', road:'Christchurch Akaroa Road'}
+  ] : [
+    {k:k.dyers, ico:'turn_slight_left', act:'Keep left', road:'Dyers Pass Road', lanes:['turn_slight_left', 'straight'], go:0},
+    {k:k.govbay, ico:'straight', act:'Continue', road:'Governors Bay Teddington Road'},
+    {k:k.tedd, ico:'turn_right', act:'Turn right', road:'Gebbies Pass Road', lanes:['straight', 'turn_right'], go:1},
+    {k:k.join, ico:'turn_left', act:'Turn left', road:'Christchurch Akaroa Road (SH75)', lanes:['turn_left', 'straight'], go:0}
+  ]).concat(tail);
+  return r;
+}
+let RT, R, KM_TOTAL, km, RW, EV, FULL_D, AVG, SUGGEST;
+function useRoute(id){
+  RT = ROUTES[id] || (ROUTES[id] = buildRoute(id));
+  R = RT.R; KM_TOTAL = RT.total; km = RT.km; RW = RT.rw; EV = RT.ev; FULL_D = RT.full; AVG = RT.avg;
+  SUGGEST = buildSuggest();
+  if (RW){ const p = R.at(RW.at / KM); rwU.x = p[0] + 10; rwU.y = p[1]; }
+}
+const headingAt = d => { const a = R.at(d - 5), b = R.at(d + 5); return Math.atan2(b[0] - a[0], -(b[1] - a[1])) * 180 / Math.PI; };
+const setRouteD = d => { routeLine.setAttribute('d', d); routeCase.setAttribute('d', d); };
+function buildSuggest(){
+  return {
+    food:[{n:'Little River café', k:km.little, d:2, note:'On the route'},{n:'Hilltop Tavern', k:km.hilltop, d:1, note:'Lookout over the harbour'},{n:'Barrys Bay Cheese', k:km.barrys, d:3, note:'Just off the route'}],
+    fuel:[{n:'Fuel stop, Little River', k:km.little + 0.2, d:1, note:'On the route'},{n:'Akaroa fuel', k:KM_TOTAL - 0.6, d:1, note:'On the route'}],
+    coffee:[{n:'Little River café', k:km.little, d:2, note:'On the route'},{n:'Hilltop Tavern', k:km.hilltop, d:1, note:'Lookout over the harbour'}],
+    rest:[{n:'Lake Forsyth rest area', k:km.little + 1.4, d:1, note:'On the route'},{n:'Hilltop lookout', k:km.hilltop + 0.3, d:1, note:'Lookout over the harbour'}]
+  };
+}
+const CAT_ICON = {food:'restaurant', fuel:'local_gas_station', coffee:'local_cafe', rest:'wc'};
+const DESC = {'Little River café':'Café and store in the village', 'Hilltop Tavern':'Café and lookout above Akaroa Harbour', 'Barrys Bay Cheese':'Cheese factory and shop on the harbour'};
+// How the other three vote on YOUR suggestion (null: never answers). A detour for cheese loses; a café on the route wins.
+const OUTCOME = {
+  'Little River café':{tui:'yes', pukeko:'yes', weka:'yes'}, 'Hilltop Tavern':{tui:'yes', pukeko:'yes', weka:null},
+  'Barrys Bay Cheese':{tui:'yes', pukeko:'no', weka:'no'}, 'Lake Forsyth rest area':{tui:'yes', pukeko:'no', weka:'yes'}
+};
+useRoute('main');
+
+/* ---------------- state ---------------- */
+const START_MIN = 10 * 60;
+const S = { state:'plan', since:0, auto:true, voice:false, route:'main', cats:{}, preview:null, solo:false,
+  d:0, v:0, simT:0, tilt:true, night:false, fired:{}, pit:null, pitKm:0, pitName:'', pitIcon:'restaurant', pitDone:false, stopUntil:0, stops:0,
+  wekaFrozen:false, wekaStopKm:0, wrong:null, mem:{tui:0, pukeko:0, weka:0}, joined:0, cvT:0, cvMid:false, menu:false, sug:null, wait:null, vote:null,
+  dirs:false, exitAsk:false, arrT:0, as:0, speedAdj:0, pan:{x:0, y:0} };
+const camS = {x:557, y:476, rot:0, z:.34, ax:450, ay:690}, camT = {...camS};
+let now = 0;
+const fmtClock = m => { m = Math.round(m) % 1440; const h = Math.floor(m / 60), mm = m % 60, h12 = ((h + 11) % 12) + 1; return h12 + ':' + String(mm).padStart(2, '0') + ' ' + (h < 12 ? 'AM' : 'PM'); };
+const fmtShort = m => fmtClock(m).replace(/ [AP]M$/, '');
+const fmtDur = min => { min = Math.round(min); return min >= 60 ? Math.floor(min / 60) + ' h ' + String(min % 60).padStart(2, '0') + ' ' + t('min') : min + ' ' + t('min'); };
+const fmtDist = k => k >= 1 ? (k >= 10 ? Math.round(k) : k.toFixed(1)) + ' km' : (Math.max(10, Math.round(k * 1000 / 10) * 10)) + ' m';
+const kmNow = () => S.d * KM;
+const busy = () => !!(S.sug || S.wait || S.vote || S.menu || S.dirs || S.exitAsk || S.cvMid);
+
+function speak(text){
+  if (!S.voice || !('speechSynthesis' in window)) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\s.,:;'’!?()\-/]/gu, '')); u.lang = lang === 'zh' ? 'zh-TW' : 'en-NZ'; u.rate = 1.02; speechSynthesis.speak(u); } catch (e) {}
+}
+function showAlert(o){
+  const el = $('#alert'); el.className = 'alert ' + (o.kind || 'info');
+  el.querySelector('.ms').textContent = o.icon || 'info';
+  el.querySelector('b').textContent = o.title; el.querySelector('div span').textContent = o.body || '';
+  el.classList.add('show'); el._until = now + (o.ms || 4200) / 1000;
+}
+function snack(o){
+  const el = $('#snack'); el.querySelector('.ms').textContent = o.icon || 'info';
+  el.querySelector('b').textContent = o.title; el.querySelector('div span').textContent = o.body || '';
+  el.classList.add('show'); el._until = now + 3.6;
+}
+function expire(){ ['#alert', '#snack'].forEach(id => { const el = $(id); if (el._until && now > el._until){ el._until = 0; el.classList.remove('show'); } }); }
+const info = o => (S.state === 'drive' ? showAlert(Object.assign({kind:'info'}, o)) : snack(o));
+
+/* ---------------- 1 route choices ---------------- */
+function refreshPlanText(){
+  $('#rcMainT').textContent = fmtDur(MAIN_MIN); $('#rcAltT').textContent = fmtDur(ALT_MIN);
+  $('#rcMainVia').textContent = t('via {r}', {r:'SH75, Little River'}); $('#rcAltVia').textContent = t('via {r}', {r:'Gebbies Pass'});
+  $('#rcMainDelay').textContent = t('Delays: roadworks near Tai Tapu');
+  $('#rcAltDelay').textContent = t('Avoids the roadworks');
+  $('#rcMainMeta').textContent = t('Arrive {t}', {t:fmtClock(START_MIN + MAIN_MIN)}) + ' · 82 km';
+  $('#rcAltMeta').textContent = t('Arrive {t}', {t:fmtClock(START_MIN + ALT_MIN)}) + ' · ' + Math.round(ALT_KM) + ' km';
+}
+function setRoute(r){
+  S.route = r; const alt = r === 'alt';
+  $$('.rc').forEach(b => b.classList.toggle('on', b.dataset.route === r));
+  routeLine.setAttribute('stroke', alt ? ALT_C : ROUTE); routeCase.setAttribute('stroke', alt ? ALT_CASE : ROUTE_CASE);
+  altLine.setAttribute('stroke', alt ? ROUTE : ALT_C); altCase.setAttribute('stroke', alt ? ROUTE_CASE : ALT_CASE);
+  slowLine.setAttribute('stroke', alt ? '#C9A64A' : '#F9AB00');
+  if (alt){ cam.insertBefore(altCase, gTowns); cam.insertBefore(altLine, gTowns); } else { cam.insertBefore(routeCase, gTowns); cam.insertBefore(routeLine, gTowns); cam.insertBefore(slowLine, gTowns); }
+}
+function setCat(cat, on, quiet){
+  S.cats[cat] = on;
+  $$('.chip[data-cat]').forEach(c => c.classList.toggle('on', !!S.cats[c.dataset.cat]));
+  poiEls[cat].forEach(u => u.g.style.display = on ? '' : 'none');
+  if (quiet) return;
+  if (on) snack({icon:'location_on', title:t('{n} nearby, shown on map', {n:poiEls[cat].length}), body:POIS[cat].map(o => o.n).join(' · ')});
+  else snack({icon:'visibility_off', title:t('Hid those on the map')});
+}
+
+/* ---------------- 2 convoy ready ---------------- */
+function avatarStack(list){ return list.map(c => `<i style="background:${c}"></i>`).join(''); }
+function renderMembers(){
+  const ul = $('#memberList'); ul.innerHTML = '';
+  [Object.assign({you:true}, ME)].concat(MEMBERS).forEach((m, i) => {
+    const joined = m.you || i <= S.joined;
+    const li = document.createElement('li'); li.style.opacity = joined ? 1 : .45;
+    li.innerHTML = `<i class="dot" style="background:${m.col}"></i><span>${m.name}${m.you ? ' ' + t('(you)') : ''}</span>` +
+      (m.you ? `<span class="st"><span class="tagpill">${t('Leader')}</span></span>` : (joined ? `<span class="st yes"><i class="ms f">check_circle</i>${t('Joined')}</span>` : `<span class="st wait"><i class="ms">hourglass_top</i>${t('Joining…')}</span>`));
+    ul.appendChild(li);
+  });
+  $('#joinedTxt').textContent = t('{n} of {m} joined', {n:Math.min(4, S.joined + 1), m:4});
+  $('#btnStartConvoy').disabled = S.joined < 3;
+}
+(function qr(){
+  const g = $('#qr'); let seed = 482; const rnd = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+  const finder = (x, y) => { [[0, 7, '#111'], [1, 5, '#fff'], [2, 3, '#111']].forEach(([o, s, c]) => mk('rect', {x:x + o, y:y + o, width:s, height:s, fill:c}, g)); };
+  for (let y = 0; y < 25; y++) for (let x = 0; x < 25; x++){ if ((x < 8 && y < 8) || (x > 16 && y < 8) || (x < 8 && y > 16)) continue; if (rnd() < .48) mk('rect', {x, y, width:1, height:1, fill:'#111'}, g); }
+  finder(0, 0); finder(18, 0); finder(0, 18);
+})();
+
+/* ---------------- screens ---------------- */
+const SCREENS = ['uiPlan', 'uiConvoy', 'uiDrive', 'uiArriving', 'uiArrive'];
+function show(id){ SCREENS.forEach(x => $('#' + x).hidden = x !== id); $('#uiConvoy').classList.remove('mid'); }
+function overlay(id, on){ const el = $('#' + id); if (on){ el.hidden = false; requestAnimationFrame(() => el.classList.add('show')); } else { el.classList.remove('show'); el.hidden = true; } }
+const TOUR = ['plan', 'convoy', 'drive', 'suggest', 'vote', 'arrive'];
+function setTour(name){ const i = TOUR.indexOf(name); $$('.step').forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); b.classList.toggle('done', k < i); }); }
+function hints(){
+  const want = new Set();
+  if (!S.auto){
+    if (S.state === 'plan') want.add($('#btnConvoy'));
+    if ((S.state === 'convoy' || S.cvMid) && S.joined >= 3) want.add($('#btnStartConvoy'));
+    if (S.state === 'drive' && !busy() && !S.pit && !S.solo && kmNow() > EV.sug - 2 && kmNow() < km.hilltop - 3) want.add($('#btnMore'));
+    if (S.menu) want.add($('#mFind'));
+    if (S.sug && S.sug.sel) want.add($('#sgGo'));
+    if (S.vote && S.vote.mine === null) want.add($('#voteYes'));
+    if (S.state === 'arriving') want.add($('#btnEndNow'));
+    if (S.state === 'arrive') want.add($('#btnAgain'));
+  }
+  $$('.screen .hint').forEach(e => { if (!want.has(e)) e.classList.remove('hint'); });
+  want.forEach(e => e.classList.add('hint'));
+  renderWhatIf();
+}
+function enter(state){ S.state = state; S.since = now; S.pan = {x:0, y:0}; ['#alert', '#snack'].forEach(id => { $(id)._until = 0; $(id).classList.remove('show'); }); hints(); }
+function closeAll(){
+  closeMenu(); S.sug = null; S.wait = null; S.vote = null; S.dirs = false; S.exitAsk = false; S.cvMid = false; S.wrong = null;
+  ['ovSuggest', 'ovWait', 'ovVote', 'ovDirs', 'ovExit'].forEach(id => overlay(id, false));
+}
+
+function goPlan(){
+  closeAll(); enter('plan'); show('uiPlan'); setTour('plan');
+  Object.assign(S, {solo:false, d:0, v:0, simT:0, fired:{}, pit:null, pitDone:false, stops:0, stopUntil:0, wekaFrozen:false, joined:0, preview:null, as:0, arrT:0, voteEnd:0, speedAdj:0});
+  Object.keys(S.cats).forEach(c => setCat(c, false, true));
+  useRoute('main'); setRoute('main');
+  pitU.g.style.display = 'none'; rwU.g.style.display = '';
+  routeLine.setAttribute('opacity', 1); routeCase.setAttribute('opacity', 1); slowLine.setAttribute('opacity', 1); altLine.setAttribute('opacity', 1); altCase.setAttribute('opacity', 1);
+  altLine.setAttribute('d', FULL_ALT); altCase.setAttribute('d', FULL_ALT);
+  $('#planSheet').classList.remove('lowered');
+  setRouteD(FULL_MAIN); slowLine.setAttribute('d', R.seg(RW.from / KM, RW.to / KM));
+  $('#map').classList.remove('tilt'); youTag.style.display = ''; gMembers.style.display = 'none';
+  Object.assign(camT, {x:557, y:476, rot:0, z:.34, ax:450, ay:690});
+  $('#clock').textContent = fmtShort(START_MIN);
+}
+function goConvoy(){
+  const route = S.route;
+  closeAll();
+  if (S.state !== 'plan') goPlan();
+  setRoute(route); enter('convoy'); show('uiConvoy'); setTour('convoy');
+  const alt = route === 'alt';
+  routeLine.setAttribute('opacity', alt ? 0 : 1); routeCase.setAttribute('opacity', alt ? 0 : 1); slowLine.setAttribute('opacity', alt ? 0 : 1);
+  altLine.setAttribute('opacity', alt ? 1 : 0); altCase.setAttribute('opacity', alt ? 1 : 0);
+  S.joined = 0; S.cvT = now; renderMembers();
+  gMembers.style.display = '';
+  memU.forEach(u => { u.g.style.opacity = 0; u.x = PLACES.chch[0]; u.y = PLACES.chch[1]; u.ox = u.m.o[0]; u.oy = u.m.o[1]; });
+  Object.assign(camT, {x:338, y:126, rot:0, z:1.9, ax:450, ay:560});
+}
+function startDrive(fromKm, solo){
+  closeAll();
+  useRoute(S.route);
+  const alt = S.route === 'alt';
+  routeLine.setAttribute('stroke', ROUTE); routeCase.setAttribute('stroke', ROUTE_CASE);
+  routeLine.setAttribute('opacity', 1); routeCase.setAttribute('opacity', 1); slowLine.setAttribute('opacity', 1);
+  altLine.setAttribute('opacity', 0); altCase.setAttribute('opacity', 0);
+  cam.insertBefore(routeCase, gTowns); cam.insertBefore(routeLine, gTowns); cam.insertBefore(slowLine, gTowns);
+  slowLine.setAttribute('stroke', '#F9AB00'); slowLine.setAttribute('d', '');
+  rwU.g.style.display = alt ? 'none' : '';
+  S.solo = !!solo; enter('drive'); show('uiDrive'); setTour('drive');
+  fromKm = fromKm || 0;
+  Object.assign(S, {joined:3, d:fromKm / KM, v:fromKm ? 80 : 0, simT:fromKm / AVG * 3600, fired:{}, pit:null, pitDone:false, stopUntil:0, wekaFrozen:false, wrong:null, stops:0, as:0, speedAdj:0});
+  if (fromKm > EV.rw + 1) S.fired.rw = 1;
+  if (fromKm > EV.wstop) Object.assign(S.fired, {wstop:1, wstopAuto:1, wgo:1, regroup:1});
+  if (fromKm > EV.sug) S.fired.sugAuto = 1;
+  if (fromKm > EV.tui) S.fired.tui = 1;
+  S.mem = {tui:fromKm + .35, pukeko:fromKm - .6, weka:fromKm - 1.2};
+  memU.forEach(u => { u.g.style.opacity = 1; u.ox = 0; u.oy = 0; });
+  gMembers.style.display = S.solo ? 'none' : ''; $('#cchip').hidden = S.solo;
+  pitU.g.style.display = 'none';
+  Object.keys(S.cats).forEach(c => setCat(c, false, true));
+  youTag.style.display = 'none';
+  $('#map').classList.toggle('tilt', S.tilt);
+  camS.z = Math.max(camS.z, 1.2);
+  updateHud(true);
+  if (alt && !fromKm) showAlert({icon:'alt_route', kind:'info', title:t('This route avoids the roadworks on SH75'), body:t('via {r}', {r:'Gebbies Pass'})});
+}
+function goSuggestStep(){ setAuto(false); startDrive(EV.sug - 0.4); setTour('suggest'); S.suggestAt = now + 0.45; }
+function goVoteStep(){
+  setAuto(false); startDrive(km.hilltop + 0.4); setTour('vote');
+  Object.assign(S, {pitDone:true, stops:1, pitName:'Hilltop Tavern', pitKm:km.hilltop});
+  S.fired.tui = 1; S.tuiAt = now + 0.5;
+}
+function arriving(){
+  closeAll(); enter('arriving'); show('uiArriving'); setTour('arrive');
+  S.arrT = now; S.v = 0; S.arrNatural = S.simT > 0;
+  altLine.setAttribute('opacity', 0); altCase.setAttribute('opacity', 0);
+  $('#map').classList.remove('tilt'); setRouteD(''); slowLine.setAttribute('d', '');
+  Object.assign(camT, {x:796, y:828, rot:0, z:2.7, ax:450, ay:780});
+  speak(t('You have arrived at {dest}.', {dest:'Akaroa'}));
+}
+function finishTrip(natural){
+  closeAll(); enter('arrive'); show('uiArrive'); setTour('arrive');
+  $('#map').classList.remove('tilt'); setRouteD(FULL_D); slowLine.setAttribute('d', '');
+  routeLine.setAttribute('stroke', ROUTE); routeCase.setAttribute('stroke', ROUTE_CASE);
+  altLine.setAttribute('opacity', 0); altCase.setAttribute('opacity', 0);
+  S.sum = {mins:natural ? S.simT / 60 : KM_TOTAL / AVG * 60 + 15, stops:natural ? S.stops : 1};
+  renderSummary();
+  $('#arrRow').hidden = !!S.solo;
+  memU.forEach((u, i) => { u.x = PLACES.akaroa[0]; u.y = PLACES.akaroa[1]; u.ox = [-26, 24, -6][i]; u.oy = [16, 18, 34][i]; u.g.style.opacity = 1; });
+  gMembers.style.display = S.solo ? 'none' : ''; youTag.style.display = '';
+  S.d = R.L;
+  Object.assign(camT, {x:796, y:832, rot:0, z:2.3, ax:450, ay:600});
+}
+function renderSummary(){
+  if (!S.sum) return;
+  $('#stKm').textContent = KM_TOTAL.toFixed(1) + ' km';
+  $('#stTime').textContent = fmtDur(S.sum.mins);
+  $('#stStops').textContent = String(S.sum.stops);
+  $('#stStops').nextElementSibling.textContent = t(S.sum.stops === 1 ? 'Pit stop' : 'Pit stops');
+  $('#arrConvoy').textContent = t('Convoy: {n} of {m} arrived', {n:4, m:4});
+}
+
+/* ---------------- drive: menu, directions, exit, convoy from a solo drive ---------------- */
+function openMenu(){ S.menu = true; $('#dmenu').classList.add('show'); hints(); }
+function closeMenu(){ S.menu = false; const m = $('#dmenu'); if (m) m.classList.remove('show'); $$('.dmenu .hl').forEach(e => e.classList.remove('hl')); }
+function openDirs(){
+  closeMenu(); const k = kmNow();
+  $('#dirList').innerHTML = maneuvers().filter(m => m.k > k + 0.01).map(m => `<li><i class="ms">${m.ico}</i><div><b>${t(m.act)} · ${m.road}</b><span>${fmtDist(m.k - k)}</span></div></li>`).join('');
+  S.dirs = true; overlay('ovDirs', true);
+}
+function closeDirs(){ S.dirs = false; overlay('ovDirs', false); }
+function askExit(){ closeMenu(); S.exitAsk = true; overlay('ovExit', true); }
+function closeExit(){ S.exitAsk = false; overlay('ovExit', false); }
+function convoyFromDrive(){
+  closeMenu();
+  if (!S.solo) return info({icon:'groups', title:t('You are already in a convoy')});
+  S.cvMid = true; S.joined = 0; S.cvT = now; renderMembers();
+  $('#uiConvoy').hidden = false; $('#uiConvoy').classList.add('mid');
+}
+function convoyGo(){
+  if (S.cvMid){
+    S.cvMid = false; $('#uiConvoy').hidden = true; $('#uiConvoy').classList.remove('mid');
+    const k = kmNow(); S.solo = false; S.mem = {tui:k - .3, pukeko:k - .7, weka:k - 1.1};
+    gMembers.style.display = ''; $('#cchip').hidden = false;
+    memU.forEach(u => { u.g.style.opacity = 1; u.ox = 0; u.oy = 0; });
+    showAlert({icon:'groups', kind:'good', title:t('Convoy started'), body:t('Friends are joining behind you')});
+    hints(); return;
+  }
+  startDrive(0);
+}
+
+/* ---------------- suggest a stop (yours) ---------------- */
+function openSuggest(cat){
+  if (S.solo) return info({icon:'groups', title:t('Start a convoy to suggest stops to the group')});
+  if (S.wait || S.vote || (S.pit === 'approved' && !S.pitDone)) return info({icon:'hourglass_top', title:t('Finish the current stop first')});
+  closeMenu(); S.sug = {cat:cat || 'food', sel:null}; renderSuggest(); overlay('ovSuggest', true); setTour('suggest'); hints();
+}
+function suggestList(){ const k = kmNow(); return SUGGEST[S.sug.cat].filter(p => p.k - k > 0.8); }
+function renderSuggest(){
+  if (!S.sug) return;
+  $('#sgCats').innerHTML = Object.keys(SUGGEST).map(c => `<button class="chip${c === S.sug.cat ? ' on' : ''}" data-sgcat="${c}"><i class="ms">${CAT_ICON[c]}</i>${t(c[0].toUpperCase() + c.slice(1))}</button>`).join('');
+  const k = kmNow(), list = suggestList();
+  $('#sgList').innerHTML = list.length ? list.map((p, i) => `<button class="place${S.sug.sel === p.n ? ' sel' : ''}" data-place="${i}"><span class="pi"><i class="ms">${CAT_ICON[S.sug.cat]}</i></span><span class="pt"><b>${p.n}</b><span>${t('{a} km ahead · {d}', {a:Math.max(1, Math.round(p.k - k)), d:'+' + p.d + ' ' + t('min')})} · ${t(p.note)}</span></span><i class="rad"></i></button>`).join('')
+    : `<div class="place"><span class="pt"><span>${t('No places left along the route')}</span></span></div>`;
+  $('#sgGo').disabled = !S.sug.sel;
+}
+function pickPlace(name){ if (!S.sug) return; S.sug.sel = name; renderSuggest(); hints(); }
+function submitSuggest(){
+  if (!S.sug || !S.sug.sel) return;
+  const cat = S.sug.cat, p = Object.assign({icon:CAT_ICON[cat]}, SUGGEST[cat].find(x => x.n === S.sug.sel));
+  overlay('ovSuggest', false); S.sug = null;
+  const plan = OUTCOME[p.n] || {tui:'yes', pukeko:'yes', weka:'yes'};
+  S.wait = {t0:now, place:p, plan, votes:{tui:null, pukeko:null, weka:null}, done:false};
+  speak(t('Pit stop proposed: {name}. Waiting for votes.', {name:p.n}));
+  renderWait(); overlay('ovWait', true); setTour('vote');
+}
+function rosterHTML(v){
+  const row = (name, col, st) => `<li><i class="dot" style="background:${col}"></i><span>${name}</span>${st === 'yes' ? `<span class="st yes"><i class="ms f">check_circle</i>${t('Yes')}</span>` : st === 'no' ? `<span class="st no"><i class="ms f">cancel</i>${t('No')}</span>` : `<span class="st wait"><i class="ms">hourglass_top</i>${t('Waiting')}</span>`}</li>`;
+  return row(ME.name + ' ' + t('(you)'), ME.col, 'yes') + MEMBERS.map(m => row(m.name, m.col, v[m.id])).join('');
+}
+const countVotes = (o, extraYes) => ({yes:extraYes + Object.values(o).filter(x => x === 'yes').length, no:Object.values(o).filter(x => x === 'no').length});
+function renderWait(){
+  const w = S.wait; if (!w) return;
+  const c = countVotes(w.votes, 1);
+  $('#wName').textContent = w.place.n;
+  $('#wSub').textContent = t('{a} km ahead · adds about {m} min', {a:Math.max(1, Math.round(w.place.k - kmNow())), m:w.place.d});
+  $('#wClose').textContent = t('Closes in {t}', {t:'0:' + String(Math.max(0, 52 - Math.floor(now - w.t0))).padStart(2, '0')});
+  $$('#wTally i').forEach((s, i) => s.className = i < c.yes ? 'y' : (i < c.yes + c.no ? 'n' : ''));
+  $('#wTallyT').textContent = t('{n} of {m} said yes · needs {k}', {n:c.yes, m:4, k:3});
+  $('#wRoster').innerHTML = rosterHTML(w.votes);
+}
+function addPit(place){
+  Object.assign(S, {pit:'approved', pitKm:place.k, pitName:place.n, pitIcon:place.icon || 'restaurant', pitDone:false});
+  const p = R.at(place.k / KM); pitU.x = p[0] + 4; pitU.y = p[1] - 6; pitU.g.querySelector('text').textContent = S.pitIcon; pitU.g.style.display = '';
+}
+function waitTick(){
+  const w = S.wait; if (!w) return;
+  const e = now - w.t0, before = JSON.stringify(w.votes);
+  if (!w.done){
+    [['tui', 1.0], ['pukeko', 1.8], ['weka', 2.4]].forEach(([id, at]) => { if (e > at && w.plan[id]) w.votes[id] = w.plan[id]; });
+    const c = countVotes(w.votes, 1);
+    if (c.yes >= 3 || c.no >= 2 || e > 2.6){ w.done = true; w.pass = c.yes >= 3; w.closeAt = now + 0.7; }
+  }
+  if (JSON.stringify(w.votes) !== before || Math.floor(e * 2) !== w.lastHalf){ w.lastHalf = Math.floor(e * 2); renderWait(); }
+  if (w.done && now >= w.closeAt){
+    overlay('ovWait', false); S.wait = null;
+    if (w.pass){ addPit(w.place); showAlert({icon:'check_circle', kind:'good', title:t('Stop added for everyone'), body:w.place.n}); }
+    else { const c = countVotes(w.votes, 1); showAlert({icon:'how_to_vote', kind:'info', title:t('Not enough votes'), body:t('{name} · {n} of {m} said yes', {name:w.place.n, n:c.yes, m:4})}); }
+    hints();
+  }
+}
+function withdraw(){ if (!S.wait) return; S.wait = null; overlay('ovWait', false); showAlert({icon:'undo', title:t('Suggestion withdrawn')}); hints(); }
+
+/* ---------------- a friend's suggestion ---------------- */
+function nextFoodStop(minAhead){
+  const k = kmNow();
+  return SUGGEST.food.find(p => p.k - k > minAhead && !(S.pit === 'approved' && !S.pitDone));
+}
+function openVote(place, plan){
+  if (!place) return info({icon:'info', title:t('No places left along the route')});
+  S.vote = {t0:now, mine:null, place:Object.assign({icon:'restaurant'}, place), plan, others:{pukeko:null, weka:null}, done:false};
+  $('#vIco').textContent = 'restaurant';
+  $('#vName').textContent = place.n; $('#vDesc').textContent = t(DESC[place.n] || 'On the route');
+  $('#vBy').textContent = t('Suggested by {name}', {name:'Tūī'});
+  speak(t('Pit stop proposed: {name}. Waiting for votes.', {name:place.n}));
+  renderVote(); overlay('ovVote', true); setTour('vote'); hints();
+}
+function renderVote(){
+  const v = S.vote; if (!v) return;
+  const c = countVotes(v.others, 1 + (v.mine === true ? 1 : 0)), no = c.no + (v.mine === false ? 1 : 0);
+  $$('#vTally i').forEach((s, i) => s.className = i < c.yes ? 'y' : (i < c.yes + no ? 'n' : ''));
+  $('#vTallyT').textContent = t('{n} of {m} said yes · needs {k}', {n:c.yes, m:4, k:3});
+  $('#vWhere').textContent = t('On the route · {a} km ahead · adds about {m} min', {a:Math.max(1, Math.round(v.place.k - kmNow())), m:v.place.d + 2});
+  $('#vClose').textContent = t('Closes in {t}', {t:'0:' + String(Math.max(0, 40 - Math.floor(now - v.t0))).padStart(2, '0')});
+}
+function castVote(yes){ const v = S.vote; if (!v || v.mine !== null) return; v.mine = !!yes; $('#voteYes').classList.remove('hint'); renderVote(); }
+function voteTick(){
+  const v = S.vote; if (!v) return;
+  const e = now - v.t0;
+  if (e > 1.6) v.others.pukeko = v.plan.pukeko;
+  if (e > 2.3) v.others.weka = v.plan.weka;
+  renderVote();
+  if (!v.done && ((v.mine !== null && e > 2.4) || e > 12)){ v.done = true; v.closeAt = now + 0.45; }
+  if (v.done && now >= v.closeAt){
+    const c = countVotes(v.others, 1 + (v.mine === true ? 1 : 0));
+    overlay('ovVote', false); S.vote = null; S.voteEnd = now;
+    if (c.yes >= 3){ addPit(v.place); showAlert({icon:'check_circle', kind:'good', title:t('Stop added for everyone'), body:v.place.n + ' · ' + t('{n} of {m} said yes', {n:c.yes, m:4})}); }
+    else showAlert({icon:'how_to_vote', kind:'info', title:t('Not enough votes'), body:t('{name} · {n} of {m} said yes', {name:v.place.n, n:c.yes, m:4})});
+    hints();
+  }
+}
+
+/* ---------------- make something happen ---------------- */
+function wekaStops(){
+  if (S.state !== 'drive' || S.solo || S.wekaFrozen) return;
+  S.wekaFrozen = true; S.wekaStopKm = kmNow(); S.fired.wstop = 1; S.fired.wgo = 0; S.fired.regroup = 0;
+  showAlert({icon:'pause_circle', kind:'bad', title:t('{name} has stopped', {name:'Weka'}), body:t('Stopped for 3 min · {d} behind', {d:fmtDist(Math.max(0.1, kmNow() - S.mem.weka))}), ms:4600});
+  speak(t('Convoy notice: {name} has stopped.', {name:'Weka'})); hints();
+}
+function wrongTurn(){
+  if (S.state !== 'drive' || S.solo || S.wrong) return;
+  S.wrong = {t0:now, back:false};
+  showAlert({icon:'wrong_location', kind:'bad', title:t('{name} took a wrong turn', {name:'Pūkeko'}), body:t('{m} m off route · rerouting', {m:380}), ms:4600});
+  speak(t('Alert: {name} is off route.', {name:'Pūkeko'})); hints();
+}
+function wrongDrift(){
+  const w = S.wrong; if (!w) return 0;
+  const e = now - w.t0;
+  if (e > 6 && !w.back){ w.back = true; showAlert({icon:'check_circle', kind:'good', title:t('{name} is back on the route', {name:'Pūkeko'}), body:t('All 4 cars in formation')}); }
+  if (e > 8.5){ S.wrong = null; hints(); return 0; }
+  return e < 3 ? e / 3 : e < 6 ? 1 : Math.max(0, 1 - (e - 6) / 2.5);
+}
+function tuiSuggests(){
+  if (S.state !== 'drive' || S.solo || busy() || (S.pit === 'approved' && !S.pitDone)) return;
+  openVote(nextFoodStop(2.5), {pukeko:'yes', weka:'no'});      // the other two split, so your vote decides
+}
+function renderWhatIf(){
+  const box = $('#whatif'); if (!box) return;
+  const drive = S.state === 'drive', convoy = drive && !S.solo;
+  $('#wiStop').disabled = !convoy || S.wekaFrozen;
+  $('#wiWrong').disabled = !convoy || !!S.wrong;
+  $('#wiTui').disabled = !convoy || busy() || (S.pit === 'approved' && !S.pitDone);
+  $('#wiSlower').disabled = $('#wiFaster').disabled = !drive;
+  $('#wiSpeed').textContent = S.speedAdj ? (S.speedAdj > 0 ? '+' : '−') + Math.abs(S.speedAdj) + ' km/h' : 'At the limit';
+  $('#wiNight').setAttribute('aria-pressed', S.night);
+  $('#wiNote').textContent = !drive ? 'Start a drive to use these.' : (S.solo ? 'Solo drive: start a convoy from ••• to use the convoy buttons.' : 'Auto-play pauses while you drive.');
+}
+
+/* ---------------- drive simulation ---------------- */
+function limitAt(k){
+  const K = km, near = (p, r) => Math.abs(k - K[p]) < r, T = KM_TOTAL;
+  if (k > T - 1.4 && k < T - 0.9) return 30;
+  if (RW && k > RW.from + 0.5 && k < RW.to - 0.5) return 50;
+  if (k < 4) return 50;
+  if (RT.id === 'alt' && k < K.join){ if (k < K.dyers + 2.5) return 60; if (near('govbay', 1.2) || near('tedd', 0.8)) return 50; return 80; }
+  if (k < 7) return 80;
+  if (RT.id === 'main' && near('taitapu', 0.8)) return 70;
+  if (near('little', 1.0) || near('duv', 0.8) || k > T - 2.6) return 50;
+  if (near('hilltop', 0.5)) return 50;
+  if (k > K.little && k < K.barrys + 2) return 80;
+  return 100;
+}
+function maneuvers(){ const l = RT.man.slice(); if (S.pit === 'approved' && !S.pitDone) l.push({k:S.pitKm - 0.02, ico:S.pitIcon, act:'Pit stop', road:S.pitName}); return l.sort((a, b) => a.k - b.k); }
+let lastIco = '';
+function updateHud(force){
+  const k = kmNow(), list = maneuvers(), i = Math.max(0, list.findIndex(m => m.k > k + 0.01)), m = list[i] || list[list.length - 1], nx = list[i + 1];
+  const dist = Math.max(0, m.k - k);
+  if (lastIco !== m.ico || force){ $('#bnIco').textContent = m.ico; lastIco = m.ico; }
+  $('#bnDist').textContent = fmtDist(dist);
+  $('#bnIns').textContent = t(m.act) + ' · ' + m.road;
+  if (nx){ $('#thIco').textContent = nx.ico; $('#thRoad').textContent = nx.road; } else { $('#thIco').textContent = 'flag'; $('#thRoad').textContent = 'Akaroa'; }
+  $('#lanes').innerHTML = m.lanes && dist < 3 ? m.lanes.map((l, j) => `<i class="ms${j === m.go ? ' go' : ''}">${l}</i>`).join('') : '';
+  const lim = limitAt(k); $('#limit').textContent = lim;
+  const v = Math.round(S.v); $('#spd').textContent = v; $('#dial').classList.toggle('over', v > lim + 3);
+  const remKm = Math.max(0, KM_TOTAL - k), remMin = remKm / AVG * 60 + (S.pit === 'approved' && !S.pitDone ? 15 : 0);
+  const clock = START_MIN + S.simT / 60;
+  $('#etaT').textContent = fmtClock(clock + remMin); $('#remT').textContent = fmtDur(remMin) + ' · ' + remKm.toFixed(1) + ' km';
+  $('#clock').textContent = fmtShort(clock);
+  const chip = $('#cchip'), drift = S.wrong ? wrongDrift() : 0;
+  if (S.wekaFrozen){ chip.classList.add('bad'); $('#cAv').innerHTML = avatarStack(['#FBBF24']); $('#cTxt').textContent = t('{name} stopped · {d} behind', {name:'Weka', d:fmtDist(Math.max(0, k - S.mem.weka))}); }
+  else if (drift > 0.15){ chip.classList.add('bad'); $('#cAv').innerHTML = avatarStack(['#F472B6']); $('#cTxt').textContent = t('{name} off route · {d}', {name:'Pūkeko', d:fmtDist(drift * 0.38)}); }
+  else { chip.classList.remove('bad'); $('#cAv').innerHTML = avatarStack(['#60A5FA', '#F472B6', '#FBBF24']); $('#cTxt').textContent = t('{name} {d} ahead · all 4 together', {name:'Tūī', d:fmtDist(Math.max(0.05, S.mem.tui - k))}); }
+  $('#btnRecenter').classList.toggle('on', Math.abs(S.pan.x) + Math.abs(S.pan.y) > 1);
+  if (dist < 0.85 && dist > 0.15 && !S.fired['m' + m.k.toFixed(2)]){
+    S.fired['m' + m.k.toFixed(2)] = 1;
+    if (m.ico === 'flag') speak(t('In {d}, you will arrive at {r}.', {d:fmtDist(dist), r:'Akaroa'}));
+    else if (m.act !== 'Pit stop') speak(t('In {d}, {a} onto {r}.', {d:fmtDist(Math.round(dist * 10) / 10), a:t(m.act).toLowerCase(), r:m.road}));
+  }
+  hints();
+}
+function driveStep(dt){
+  const k = kmNow();
+  const T = (VIDEO ? 150 : 90) * (busy() ? 0.45 : 1);              // the demo's time compression
+  const la = Math.max(0.6, S.v / 3600 * T * 0.9);                  // about a second of real time ahead
+  let target = Math.min(limitAt(k), limitAt(k + la / 3), limitAt(k + la * 2 / 3), limitAt(k + la)) * 0.96 + (S.auto ? 0 : S.speedAdj);
+  if (busy()) target = Math.min(target, 60);
+  target = Math.max(0, Math.min(140, target));
+  if (S.pit === 'approved' && !S.pitDone){
+    const to = S.pitKm - k;
+    if (to < 1.0) target = Math.min(target, Math.max(0, to * 60));
+    if (to <= 0.03 && !S.stopUntil){ S.stopUntil = now + (VIDEO ? 2.2 : 3.2); S.v = 0; S.stops++; showAlert({icon:S.pitIcon, kind:'good', title:t('Pit stop: {name}', {name:S.pitName}), body:t('Back on the road shortly')}); }
+  }
+  if (S.stopUntil){
+    S.v = 0; S.simT += dt * 280;
+    if (now > S.stopUntil){ S.stopUntil = 0; S.pitDone = true; pitU.g.style.display = 'none'; }
+  } else {
+    S.v += (target - S.v) * Math.min(1, dt * (target < S.v ? 2.2 : 1.3));
+    S.d += S.v / 3600 * T * dt / KM; S.simT += dt * T;
+  }
+  const k2 = kmNow();
+  const once = (id, cond, fn) => { if (!S.fired[id] && cond){ S.fired[id] = 1; fn(); } };
+  once('start', k2 > 0.02, () => speak(t('Starting navigation to {dest}.', {dest:'Akaroa'})));
+  if (RW) once('rw', k2 > EV.rw, () => { showAlert({icon:'construction', kind:'warn', title:t('Roadworks in {d}', {d:fmtDist(RW.from - k2 + 0.6)}) + ' · +4 ' + t('min'), body:t('SH75 near Tai Tapu · NZTA'), ms:4600}); speak(t('Delays ahead')); });
+  if (!S.solo){
+    if (S.auto){                                    // the scripted story; once you take over, these wait for your buttons
+      once('wstopAuto', k2 > EV.wstop, wekaStops);
+      once('tui', k2 > EV.tui && !busy() && !(S.pit === 'approved' && !S.pitDone), () => openVote(SUGGEST.food.find(p => p.n === 'Barrys Bay Cheese' && p.k - k2 > 1), {pukeko:'no', weka:'no'}));
+    }
+    if (S.wekaFrozen && k2 - S.wekaStopKm > EV.wgo - EV.wstop){ S.wekaFrozen = false; S.fired.wgo = 1; hints(); }
+    once('regroup', S.fired.wgo && !S.wekaFrozen && (k2 - S.mem.weka) < 1.5, () => { showAlert({icon:'groups', kind:'good', title:t('Convoy back together'), body:t('All 4 cars in formation')}); speak(t('Convoy regrouped. All vehicles in formation.')); });
+  }
+  once('bump', k2 > EV.bump, () => { showAlert({icon:'warning', kind:'warn', title:t('Speed Bump Ahead'), body:t('Max 30 km/h')}); speak(t('Speed Bump Ahead')); });
+  const parking = S.pit === 'approved' && !S.pitDone && k2 > S.pitKm - 1.5;
+  const tgt = parking ? {tui:S.pitKm + .05, pukeko:S.pitKm - .05, weka:S.pitKm - .12} : {tui:k2 + .35, pukeko:k2 - .6, weka:k2 - 1.2};
+  const moved = parking ? 0 : k2 - k;
+  for (const id in tgt){
+    if (id === 'weka' && S.wekaFrozen) continue;
+    const rate = parking ? 1.6 : (id === 'weka' && S.fired.wgo && !S.fired.regroup ? 1.2 : 0.9);
+    S.mem[id] += moved + (tgt[id] - S.mem[id]) * Math.min(1, dt * rate);
+  }
+  if (k2 >= KM_TOTAL - 0.02){ S.d = R.L; arriving(); }
+}
+
+/* ---------------- render loop ---------------- */
+let lastT = performance.now(), hudTick = 0;
+function lerpAng(a, b, f){ const d = ((b - a + 540) % 360) - 180; return a + d * f; }
+function frame(ts){
+  const dt = Math.min(0.05, (ts - lastT) / 1000); lastT = ts;
+  if (!window.__manualClock) tick(dt);
+  requestAnimationFrame(frame);
+}
+window.__step = dt => tick(dt);
+function tick(dt){
+  now += dt;
+  expire();
+  autoplay();
+  if (VIDEO) videoTick();
+  if (S.suggestAt && now > S.suggestAt){ S.suggestAt = 0; if (S.state === 'drive') openSuggest('food'); }
+  if (S.tuiAt && now > S.tuiAt){ S.tuiAt = 0; if (S.state === 'drive') openVote(nextFoodStop(1.5), {pukeko:'yes', weka:'no'}); }
+  if (S.state === 'convoy' || S.cvMid){
+    const e = now - S.cvT, j = e > 2.6 ? 3 : e > 1.8 ? 2 : e > 1.0 ? 1 : 0;
+    if (j !== S.joined){ S.joined = j; renderMembers(); hints(); }
+    if (S.state === 'convoy') memU.forEach((u, i) => u.g.style.opacity = i < S.joined ? 1 : 0);
+  }
+  if (S.preview){
+    const p = Math.min(1, (now - S.preview) / 5), smp = S.route === 'alt' ? RA : RM, d = smp.L * (p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2), q = smp.at(d), q2 = smp.at(d + 5), q1 = smp.at(d - 5);
+    Object.assign(camT, {x:q[0], y:q[1], rot:Math.atan2(q2[0] - q1[0], -(q2[1] - q1[1])) * 180 / Math.PI, z:1.4, ax:450, ay:760}); carU.x = q[0]; carU.y = q[1];
+    S.previewH = camT.rot;
+    if (p >= 1){ S.preview = null; $('#planSheet').classList.remove('lowered'); Object.assign(camT, {x:557, y:476, rot:0, z:.34, ax:450, ay:690}); }
+  }
+  if (S.state === 'drive'){
+    driveStep(dt);
+    const p = R.at(S.d), h = headingAt(S.d);
+    carU.x = p[0]; carU.y = p[1];
+    Object.assign(camT, {x:p[0], y:p[1], rot:h, z:S.tilt ? 5 : 5.6, ax:450, ay:920});
+    setRouteD(R.rest(S.d));
+    if (RW){ slowLine.setAttribute('d', R.seg(Math.max(S.d, RW.from / KM), RW.to / KM)); rwU.g.style.display = kmNow() < RW.at ? '' : 'none'; }
+    const drift = wrongDrift();
+    memU.forEach(u => {
+      const d = Math.max(0, Math.min(KM_TOTAL, S.mem[u.m.id])) / KM, q = R.at(d);
+      let off = 0; if (u.m.id === 'pukeko' && drift){ off = drift * 5; }
+      const hh = headingAt(d) * Math.PI / 180;
+      u.x = q[0] + Math.cos(hh) * off; u.y = q[1] + Math.sin(hh) * off;
+    });
+    waitTick(); voteTick();
+    hudTick += dt; if (hudTick > .12){ hudTick = 0; updateHud(); }
+  } else if (S.state === 'arriving'){
+    carU.x = PLACES.akaroa[0]; carU.y = PLACES.akaroa[1];
+    const left = Math.max(0, 1 - (now - S.arrT) / (VIDEO ? 3.2 : 6));
+    $('#btnKeep').style.setProperty('--left', (left * 100).toFixed(1) + '%');
+    if (left <= 0) finishTrip(S.arrNatural);
+  } else if (!S.preview){
+    const p = S.state === 'arrive' ? PLACES.akaroa : PLACES.chch; carU.x = p[0]; carU.y = p[1];
+  }
+  const f = 1 - Math.exp(-dt * (S.state === 'drive' ? 6 : 3.2));
+  const gx = camT.x + S.pan.x, gy = camT.y + S.pan.y;
+  camS.x += (gx - camS.x) * f; camS.y += (gy - camS.y) * f; camS.z += (camT.z - camS.z) * f;
+  camS.ax += (camT.ax - camS.ax) * f; camS.ay += (camT.ay - camS.ay) * f; camS.rot = lerpAng(camS.rot, camT.rot, f);
+  cam.setAttribute('transform', `translate(${camS.ax.toFixed(1)},${camS.ay.toFixed(1)}) rotate(${(-camS.rot).toFixed(2)}) scale(${camS.z.toFixed(4)}) translate(${(-camS.x).toFixed(1)},${(-camS.y).toFixed(1)})`);
+  const inv = 1 / camS.z, r = camS.rot.toFixed(2);
+  for (const u of uprights){
+    if (u.min > camS.z){ if (u.g.style.visibility !== 'hidden') u.g.style.visibility = 'hidden'; continue; }
+    if (u.g.style.visibility) u.g.style.visibility = '';
+    u.g.setAttribute('transform', `translate(${u.x.toFixed(1)},${u.y.toFixed(1)}) rotate(${u.rot ? (+r + u.rot) : r}) scale(${inv.toFixed(4)}) translate(${u.ox},${u.oy})`);
+  }
+  const carH = S.state === 'drive' ? headingAt(S.d) : (S.preview ? (S.previewH || 0) : (S.state === 'plan' || S.state === 'convoy' ? 170 : 150));
+  carArrow.setAttribute('transform', `rotate(${(carH - camS.rot).toFixed(1)}) scale(${S.state === 'drive' ? 1.45 : 1})`);
+}
+
+/* ---------------- autoplay ---------------- */
+function setAuto(on){
+  S.auto = on; $('#togAuto').setAttribute('aria-pressed', on);
+  $('#autoLbl').textContent = on ? 'Auto-play on' : 'Auto-play off';
+  $('#autoIco').innerHTML = on ? '<path fill="currentColor" d="M7 5h4v14H7zM13 5h4v14h-4z"/>' : '<path fill="currentColor" d="M7 4.5v15l12.5-7.5z"/>';
+  if (on) S.speedAdj = 0;
+  hints(); renderMembers();
+}
+function autoplay(){
+  if (!S.auto) return;
+  const e = now - S.since;
+  if (S.state === 'plan' && !S.preview){
+    if (e > (VIDEO ? 1.2 : 1.8) && !S.fired.autoFood){ S.fired.autoFood = 1; setCat('food', true); }
+    if (e > (VIDEO ? 3.6 : 5.2)) goConvoy();
+  } else if (S.state === 'convoy'){
+    if (e > (VIDEO ? 3.6 : 4.4)) startDrive(0);
+  } else if (S.state === 'drive'){
+    if (!S.fired.sugAuto && kmNow() > EV.sug && !S.vote && !S.wait){ S.fired.sugAuto = 1; S.as = now; openMenu(); $('#mFind').classList.add('hl'); }
+    if (S.as){
+      const a = now - S.as;
+      if (a > 0.8 && S.menu) openSuggest('food');
+      if (a > 1.7 && S.sug && !S.sug.sel) pickPlace('Hilltop Tavern');
+      if (a > 2.5 && S.sug && S.sug.sel){ submitSuggest(); S.as = 0; }
+    }
+    if (S.vote && S.vote.mine === null && now - S.vote.t0 > (VIDEO ? 1.1 : 1.8)) castVote(true);
+  } else if (S.state === 'arrive'){
+    if (!VIDEO && e > 7) goPlan();
+  }
+}
+
+/* ---------------- wiring ---------------- */
+const INFO = {
+  menu:'The menu has settings, language and help in the app', clear:'Search is fixed to Akaroa in this demo', leave:'Leave now or pick a time to arrive by',
+  share:'Sharing opens your phone’s share sheet in the app', weather:'Akaroa: 18°C, mostly sunny (sample)'
+};
+const takeOver = () => { if (S.auto) setAuto(false); };
+$('#screen').addEventListener('pointerdown', takeOver, true);
+$$('[data-info]').forEach(b => b.addEventListener('click', () => {
+  closeMenu();
+  if (b.dataset.info === 'events') return info({icon:'construction', title:t('Delays ahead'), body:t('SH75 near Tai Tapu · NZTA')});
+  info({icon:'info', title:t(INFO[b.dataset.info])});
+}));
+$$('.mode').forEach(b => b.addEventListener('click', () => { if (b.dataset.mode !== 'car') snack({icon:'info', title:t('This demo plans the car route')}); }));
+$$('.rc').forEach(b => b.addEventListener('click', () => setRoute(b.dataset.route)));
+$$('.chip[data-cat]').forEach(b => b.addEventListener('click', () => setCat(b.dataset.cat, !S.cats[b.dataset.cat])));
+$('#btnGo').addEventListener('click', () => startDrive(0, true));
+$('#btnConvoy').addEventListener('click', goConvoy);
+$('#btnPreview').addEventListener('click', () => { if (S.preview) return; S.preview = now; $('#planSheet').classList.add('lowered'); });
+$('#cvClose').addEventListener('click', () => { if (S.cvMid){ S.cvMid = false; $('#uiConvoy').hidden = true; $('#uiConvoy').classList.remove('mid'); hints(); } else goPlan(); });
+$('#btnCopy').addEventListener('click', () => { const done = () => snack({icon:'content_copy', title:t('Code copied'), body:'KMRTWP'}); try { navigator.clipboard.writeText('KMRTWP').then(done, done); } catch (e) { done(); } });
+$('#btnStartConvoy').addEventListener('click', convoyGo);
+$('#btnMore').addEventListener('click', () => S.menu ? closeMenu() : openMenu());
+$('#mFind').addEventListener('click', () => openSuggest('food'));
+$('#mConvoy').addEventListener('click', convoyFromDrive);
+$('#mDirs').addEventListener('click', openDirs);
+$('#mMenu').addEventListener('click', () => { closeMenu(); info({icon:'settings', title:t(INFO.menu)}); });
+$('#cchip').addEventListener('click', () => openSuggest('food'));
+$('#mView').addEventListener('click', () => { S.tilt = !S.tilt; $('#map').classList.toggle('tilt', S.tilt); $('#viewLbl').textContent = S.tilt ? '3D' : '2D'; closeMenu(); info({icon:'explore', title:t('Map view: {v}', {v:S.tilt ? '3D' : '2D'})}); });
+$('#btnRecenter').addEventListener('click', () => { S.pan = {x:0, y:0}; info({icon:'my_location', title:t('Recentred on your car')}); });
+$('#dirClose').addEventListener('click', closeDirs);
+$('#btnExit').addEventListener('click', askExit);
+$('#exKeep').addEventListener('click', closeExit);
+$('#exGo').addEventListener('click', goPlan);
+$('#sgCats').addEventListener('click', e => { const b = e.target.closest('[data-sgcat]'); if (b && S.sug){ S.sug.cat = b.dataset.sgcat; S.sug.sel = null; renderSuggest(); } });
+$('#sgList').addEventListener('click', e => { const b = e.target.closest('[data-place]'); if (b && S.sug) pickPlace(suggestList()[+b.dataset.place].n); });
+$('#sgGo').addEventListener('click', submitSuggest);
+$('#sgClose').addEventListener('click', () => { S.sug = null; overlay('ovSuggest', false); hints(); });
+$('#wWithdraw').addEventListener('click', withdraw);
+$('#voteYes').addEventListener('click', () => castVote(true));
+$('#voteNo').addEventListener('click', () => castVote(false));
+$('#btnKeep').addEventListener('click', () => { snack({icon:'directions_car', title:t('Navigation stays on until you stop driving')}); S.arrT = now - (VIDEO ? 2.2 : 4.5); });
+$('#btnEndNow').addEventListener('click', () => finishTrip(S.arrNatural));
+$('#btnDone').addEventListener('click', goPlan);
+$('#btnAgain').addEventListener('click', goPlan);
+// drag the map; Re-centre (or a new screen) snaps back
+(function mapDrag(){
+  const m = $('#map'); let drag = null;
+  m.addEventListener('pointerdown', e => { drag = {x:e.clientX, y:e.clientY, moved:false}; try { m.setPointerCapture(e.pointerId); } catch (_) {} });
+  m.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const k = PHK || 1, dx = (e.clientX - drag.x) / k, dy = (e.clientY - drag.y) / k;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+    drag.moved = true; drag.x = e.clientX; drag.y = e.clientY;
+    const r = camS.rot * Math.PI / 180, z = camS.z;
+    S.pan.x -= (dx * Math.cos(r) - dy * Math.sin(r)) / z; S.pan.y -= (dx * Math.sin(r) + dy * Math.cos(r)) / z;
+  });
+  const end = () => { if (drag && !drag.moved) closeMenu(); drag = null; };
+  m.addEventListener('pointerup', end); m.addEventListener('pointercancel', end);
+})();
+// make-something-happen controls under the phone
+const wi = (id, fn) => $('#' + id).addEventListener('click', () => { takeOver(); fn(); renderWhatIf(); });
+wi('wiStop', wekaStops); wi('wiWrong', wrongTurn); wi('wiTui', tuiSuggests);
+wi('wiSlower', () => { S.speedAdj = Math.max(-40, S.speedAdj - 10); });
+wi('wiFaster', () => { S.speedAdj = Math.min(30, S.speedAdj + 10); });
+// night map: swap the base map's colours for a dark palette; the route, cars and pins keep theirs
+const NIGHT = {
+  '#a6c8ee':'#1e3a5f', '#f2efe9':'#1b1f29', '#e6ecd6':'#20252f', '#dfe8cd':'#1f252e', '#ece8d0':'#222630', '#d9e5c8':'#1e242d', '#efe7c9':'#232631',
+  '#e4ebd9':'#21262f', '#dce4c5':'#1f242c', '#f8f5ee':'#191d26', '#acc896':'#2a3a2e', '#e5ead6':'#1f2430', '#dde5cc':'#21272f', '#d5dfc2':'#232a31',
+  '#cdd9b8':'#252d33', '#c6d3b0':'#273035', '#c3cfae':'#2b3238', '#e9e4dd':'#242833', '#fdfcfa':'#323846', '#cfe5b8':'#22332a', '#f3d08f':'#6b5a3a',
+  '#fcd9a6':'#7a6440', '#dcae70':'#4d3f27', '#ffffff':'#3f4656', '#d8d0c4':'#2a2f3b'
+};
+function setNight(on){
+  S.night = on;
+  cam.querySelectorAll('[fill],[stroke]').forEach(e => ['fill', 'stroke'].forEach(a => {
+    const v = e.getAttribute(a), key = 'data-day-' + a; if (!v) return;
+    if (on){ const n = NIGHT[v.toLowerCase()]; if (n && !e.hasAttribute(key)){ e.setAttribute(key, v); e.setAttribute(a, n); } }
+    else if (e.hasAttribute(key)){ e.setAttribute(a, e.getAttribute(key)); e.removeAttribute(key); }
+  }));
+  $('#map').classList.toggle('night', on); $('#screen').classList.toggle('night', on); $('#statusbar').classList.toggle('lite', on);
+}
+wi('wiNight', () => setNight(!S.night));
+function setVoice(on){
+  S.voice = on; $('#togVoice').setAttribute('aria-pressed', on); $('#voiceIco').textContent = on ? 'volume_up' : 'volume_off'; $('#btnVoiceIn').classList.toggle('on', on);
+  if (!on && 'speechSynthesis' in window) try { speechSynthesis.cancel(); } catch (e) {}
+  if (on) speak(t('Voice on'));
+}
+$('#togVoice').addEventListener('click', () => setVoice(!S.voice));
+$('#btnVoiceIn').addEventListener('click', () => setVoice(!S.voice));
+$('#togLang').addEventListener('click', () => {
+  lang = lang === 'en' ? 'zh' : 'en'; $('#togLang').setAttribute('aria-pressed', lang === 'zh');
+  youTxt.textContent = lang === 'zh' ? '（你）' : '(You)';
+  applyStatic(); if (S.state === 'drive') updateHud(true); if (S.wait) renderWait(); if (S.vote){ renderVote(); $('#vDesc').textContent = t(DESC[S.vote.place.n] || 'On the route'); $('#vBy').textContent = t('Suggested by {name}', {name:'Tūī'}); }
+});
+$('#togAuto').addEventListener('click', () => { setAuto(!S.auto); if (S.auto) S.since = now; });
+$$('.step').forEach(b => b.addEventListener('click', () => {
+  if (window.innerWidth <= 900) $('.panel').scrollIntoView({behavior:'smooth', block:'start'});
+  const g = b.dataset.go;
+  if (g === 'plan'){ setAuto(false); goPlan(); }
+  else if (g === 'convoy'){ setAuto(false); goConvoy(); }
+  else if (g === 'drive'){ setAuto(false); startDrive(0); }
+  else if (g === 'suggest') goSuggestStep();
+  else if (g === 'vote') goVoteStep();
+  else if (g === 'arrive'){ setAuto(false); S.simT = 0; arriving(); }
+}));
+
+/* phone scaling */
+const box = $('#phoneBox'), phone = $('#phone');
+function fit(){
+  if (EMBED){ const k = Math.min(window.innerWidth / 380, window.innerHeight / 780); PHK = k; phone.style.transform = `scale(${k})`; box.style.width = 380 * k + 'px'; box.style.height = 780 * k + 'px'; return; }
+  if (VIDEO){ const k = MODE === 'og' ? .74 : 1.36; phone.style.transform = `scale(${k})`; box.style.width = 380 * k + 'px'; box.style.height = 780 * k + 'px'; return; }
+  const w = box.parentElement.clientWidth - 36;
+  let k = Math.min(w / 380, 1.05);
+  if (window.innerHeight >= 700 && window.innerWidth > 900) k = Math.min(k, (window.innerHeight - 280) / 780);
+  k = Math.max(k, .5); PHK = k;
+  phone.style.transform = `scale(${k})`; box.style.width = 380 * k + 'px'; box.style.height = 780 * k + 'px';
+}
+new ResizeObserver(fit).observe(box.parentElement); window.addEventListener('resize', fit); fit();
+
+(function contours(){
+  const g = $('#contours'); let seed = 3; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  [[80, 140], [330, 620], [360, 120]].forEach(([cx, cy]) => {
+    for (let r = 30; r < 300; r += 26){
+      const pts = []; for (let q = 0; q < 14; q++){ const a = q / 14 * Math.PI * 2, w = 1 + (rnd() - .5) * .16; pts.push([+(cx + Math.cos(a) * r * w).toFixed(1), +(cy + Math.sin(a) * r * .8 * w).toFixed(1)]); }
+      mk('path', {d:smooth(pts, true), fill:'none', stroke:'rgba(122,20,16,.16)', 'stroke-width':1.3}, g);
+    }
+  });
+})();
+
+/* ---------------- video mode: captions and end card ---------------- */
+let capNow = '';
+function captionFor(){
+  if (S.state === 'plan') return S.fired.autoFood ? 'Plan once. Every car gets the same route.' : 'Road trip in more than one car?';
+  if (S.state === 'convoy') return 'Scan the code. Friends join in seconds.';
+  if (S.state === 'drive'){
+    if (S.vote || (S.voteEnd && now - S.voteEnd < 1.8)) return 'Anyone can suggest. Not every stop wins.';
+    if (S.wait) return 'The group votes. Majority wins.';
+    if (S.menu || S.sug) return 'Hungry? Suggest a stop along the route.';
+    if (S.pit === 'approved' && !S.pitDone) return 'Stop added to every car’s route.';
+    if (S.fired.tui) return 'On to Akaroa.';
+    if (S.pitDone) return 'Back on the road to Akaroa.';
+    if (S.fired.wstop && !S.fired.regroup) return 'If a car stops, the whole convoy knows.';
+    if (S.fired.regroup) return 'Everyone back together.';
+    if (S.fired.rw) return 'Roadworks and traffic, checked live.';
+    return 'Lane-by-lane directions on every phone.';
+  }
+  return 'Four cars. One route. Everyone arrives.';
+}
+function videoTick(){
+  if (MODE !== 'video') return;
+  const c = captionFor();
+  if (c !== capNow){ capNow = c; const el = $('#vcap'); el.classList.remove('in'); void el.offsetWidth; el.textContent = c; el.classList.add('in'); }
+  if (S.state === 'arrive' && now - S.since > 2.6) $('#endcard').classList.add('show');
+  if (S.state === 'arrive' && now - S.since > 6.6) window.__videoDone = true;
+}
+
+applyStatic(); setRoute('main'); goPlan(); setAuto(true);
+if (MODE === 'og'){
+  setAuto(false); startDrive(EV.wstop + 1.2);
+  Object.assign(S.fired, {wstop:1, wgo:0, regroup:0, rw:1}); S.wekaFrozen = true; S.wekaStopKm = 1e9;
+  for (let i = 0; i < 90; i++) tick(1 / 30);
+  S.mem.weka = kmNow() - 1.6; updateHud(true); window.__manualClock = true;
+  showAlert({icon:'pause_circle', kind:'bad', title:'Weka has stopped', body:'Stopped for 3 min · 1.6 km behind', ms:60000});
+}
+if (MODE === 'embed-zh') $('#togLang').click();
+if (MODE !== 'og') Object.assign(camS, camT);
+requestAnimationFrame(frame);
+})();
+</script>
+
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
